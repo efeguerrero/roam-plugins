@@ -1,0 +1,9 @@
+{
+  "$schema": "https://ui.shadcn.com/schema.json",
+  "style": "aria-mira",
+  "rsc": false,
+  "tsx": true,
+  "tailwind": {"config":"", "css":"ui/styles/primitives.css", "baseColor":"neutral", "cssVariables":true, "prefix":""},
+  "iconLibrary":"lucide", "rtl":false,"menuColor":"default","menuAccent":"bold",
+  "aliases":{"components":"@/components","ui":"@/components/ui","utils":"@/lib/utils","lib":"@/lib","hooks":"@/hooks"},"registries":{}
+}

@@ -1,0 +1,8 @@
+{
+  "$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+  "name": "studio.primitives",
+  "version": "0.1.0",
+  "title": "Studio Primitives",
+  "description": "A shared Mira component kit and interactive Catppuccin Mocha gallery. Open Primitives from the command palette.",
+  "icon": "shapes"
+}

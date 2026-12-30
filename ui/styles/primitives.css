@@ -1,0 +1,41 @@
+/* shadcn b1D0dxpQ, aria-mira. Compiled only for opt-in Studio surfaces. */
+@import "tailwindcss/theme.css";
+@import "tw-animate-css";
+@import "tailwindcss/utilities.css" source(none);
+@source "../components";
+@source "../../plugins";
+@custom-variant dark (&:where([data-studio-ui] *));
+@custom-variant data-horizontal (&:where([data-orientation="horizontal"]));
+@custom-variant data-vertical (&:where([data-orientation="vertical"]));
+@theme static {
+  --font-sans: "Studio Geist", system-ui, sans-serif;
+}
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--crust);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--primary);
+  --color-accent-foreground: var(--crust);
+  --color-destructive: var(--red);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--primary);
+  --color-card: var(--card);
+  --color-mantle: var(--mantle);
+  --color-green: var(--green);
+  --color-blue: var(--blue);
+  --color-peach: var(--peach);
+  --color-teal: var(--teal);
+  --color-pink: var(--pink);
+}

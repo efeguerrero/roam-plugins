@@ -1,0 +1,57 @@
+/* The page and each scope's portal inherit the same Mocha palette. */
+[data-studio-ui] {
+  --crust: #11111b;
+  --mantle: #181825;
+  --background: #1e1e2e;
+  --foreground: #cdd6f4;
+  --muted-foreground: #a6adc8;
+  --secondary: #45475a;
+  --muted: #313244;
+  --card: color-mix(in srgb, var(--background) 66%, var(--muted));
+  --border: color-mix(in srgb, var(--foreground) 14%, transparent);
+  --input: #585b70;
+  --popover: var(--muted);
+  --red: #f38ba8;
+  --mauve: #cba6f7;
+  --blue: #89b4fa;
+  --green: #a6e3a1;
+  --peach: #fab387;
+  --teal: #94e2d5;
+  --pink: #f5c2e7;
+  --primary: var(--mauve);
+  --radius: 0.625rem;
+  color-scheme: dark;
+  font: 400 14px/1.5 var(--font-sans);
+  font-synthesis: none;
+  color: var(--foreground);
+  -webkit-font-smoothing: antialiased;
+  scrollbar-color: var(--secondary) transparent;
+}
+[data-studio-ui][data-accent=blue] { --primary: var(--blue) }
+[data-studio-ui][data-accent=green] { --primary: var(--green) }
+[data-studio-ui][data-accent=peach] { --primary: var(--peach) }
+[data-studio-ui][data-accent=pink] { --primary: var(--pink) }
+[data-studio-ui][data-accent=teal] { --primary: var(--teal) }
+[data-studio-ui=root] {display:contents}
+[data-studio-ui=portal] {position:static}
+[data-studio-ui] :where(*, *::before, *::after) {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  border: 0 solid var(--border);
+}
+[data-studio-ui] :where(button,input,textarea,select) {
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  letter-spacing: inherit;
+  text-transform: none;
+  border-radius: 0;
+}
+[data-studio-ui] :where(button, [role=tab], [role=menuitem], [role=option], [data-slot=checkbox], [data-slot=switch]):not(:disabled) {cursor:pointer}
+[data-studio-ui] :where(h1,h2,h3,h4) {font:inherit;color:inherit}
+[data-studio-ui] :where(svg) {display:block;vertical-align:middle}
+[data-studio-ui] :where(input,textarea)::placeholder {opacity:1}
+[data-studio-ui] :focus-visible:not(input,textarea,[role=dialog],[role=listbox],[role=menu],[role=option],[role=menuitem],[role=tabpanel]) {outline:2px solid var(--primary);outline-offset:2px}
+[data-studio-ui] :where([data-slot=checkbox],[data-slot=switch])[data-focus-visible] {outline:2px solid var(--primary); outline-offset:2px}
+[data-studio-ui] :where([data-slot=button],[data-slot=select-trigger]):disabled {cursor:not-allowed}

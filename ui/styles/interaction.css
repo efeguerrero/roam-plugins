@@ -1,0 +1,18 @@
+[data-studio-ui] [data-slot="dropdown-menu-item"], [data-studio-ui] [role="option"], [data-studio-ui] [role="tab"] {cursor:pointer}
+[data-studio-ui] [data-slot=dialog-overlay] {background:color-mix(in srgb,var(--crust) 70%,transparent)}
+[data-studio-ui] :where([data-slot=select-content],[data-slot=dropdown-menu-content],[data-slot=popover-content],[data-slot=dialog-content]) {--tw-shadow:0 0 #0000}
+[data-studio-ui] [data-slot=select-item] {padding-inline-end:2rem}
+[data-studio-ui] [data-slot=select-content] [data-slot=select-item][data-focused],
+[data-studio-ui] [data-slot=dropdown-menu-content] [data-slot=dropdown-menu-item][data-focused] {background:var(--primary);color:var(--crust)}
+[data-studio-ui] [data-slot=tabs-trigger][data-selected] {color:var(--primary)}
+[data-studio-ui] [data-slot=tabs-trigger]::after {background:var(--primary)}
+@media (pointer:coarse) {
+ [data-studio-ui] [data-slot=input-group] {min-height:44px}
+ [data-studio-ui] [data-slot=switch]::after, [data-studio-ui] [data-slot=checkbox]::after {content:"";position:absolute;inset:-12px;}
+ [data-studio-ui] :is([data-slot=button],[role=tab],[data-slot=select-trigger], [role=option], [role=menuitem]) {min-height: 44px;min-width:44px;}
+ [data-studio-ui] input:not([type=checkbox]),[data-studio-ui] textarea {font-size:16px;min-height:44px;}
+ [data-studio-ui] [data-slot=tabs-list] {height:auto}
+}
+@media (prefers-reduced-motion:reduce) {
+ [data-studio-ui] * {transition:none!important; animation:none!important}
+}
