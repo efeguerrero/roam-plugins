@@ -5,7 +5,7 @@ import { it } from "node:test";
 import { fileURLToPath } from "node:url";
 import { BACKGROUND_CONTEXT, QUERY_MAX } from "@earendil-works/pi-roam/v1";
 import { ServerRuntime } from "@earendil-works/pi-roam/v1/server";
-import { openPage, owner, PHONE } from "@earendil-works/pi-roam/v1/testing";
+import { type OpenPageOptions, openPage, owner, PHONE } from "@earendil-works/pi-roam/v1/testing";
 
 const fixture = "/?app=test.controls-fixture.specimen";
 const element = (selector: string) => `document.querySelector(${JSON.stringify(selector)})`;
@@ -22,18 +22,22 @@ const studioUpdateSwitch = `${updateSetting}[data-slot=switch]`;
 const nativeUpdateSwitch = `${updateSetting}[role=switch], ${updateSetting} [role=switch]`;
 const pluginRow = (name: string) => `li:has(a[href*="/-/plugin/${name}"])`;
 const canvasColor = `getComputedStyle(document.documentElement).getPropertyValue('--semantic-color-background-canvas').trim()`;
+const narrowPhone = { ...PHONE, width: 360 };
+
+// Test plugins passed to openPage are required. Load Studio as switchable user plugins, as on a real Pi.
+const studioOwner: Exclude<OpenPageOptions["as"], { readonly kind: "person" }> = async (server, ctx) => {
+	await mkdir(server.userRoot, { recursive: true });
+	await symlink(fileURLToPath(new URL("..", import.meta.url)), join(server.userRoot, "studio"), "dir");
+	await server.apply(ctx);
+	assert.deepEqual(server.errors, []);
+	return owner(server, ctx);
+};
 
 it("keeps Pi's shared control contracts and restores native controls live", async () => {
 	const page = await openPage(
 		{
 			plugins: ["test/controls-fixture"],
-			as: async (server, ctx) => {
-				await mkdir(server.userRoot, { recursive: true });
-				await symlink(fileURLToPath(new URL("..", import.meta.url)), join(server.userRoot, "studio"), "dir");
-				await server.apply(ctx);
-				assert.deepEqual(server.errors, []);
-				return owner(server, ctx);
-			},
+			as: studioOwner,
 			viewport: { width: 1240, height: 960, phone: false },
 			colorScheme: "dark",
 			ownServer: "switches Studio Controls and Theme in an open tab",
@@ -225,11 +229,43 @@ it("keeps Pi's shared control contracts and restores native controls live", asyn
 
 it("uses native phone sheets, tap targets, and no search autofocus", async () => {
 	const page = await openPage(
-		{ plugins: [".", "test/controls-fixture"], as: owner, viewport: PHONE, colorScheme: "dark" },
+		{
+			plugins: ["test/controls-fixture"],
+			as: studioOwner,
+			viewport: narrowPhone,
+			colorScheme: "dark",
+			ownServer: "installs switchable Studio plugins for the narrow Plugins page",
+		},
 		BACKGROUND_CONTEXT,
 	);
 	const { browser } = page;
 	try {
+		await page.open(pluginsPage);
+		const linkedPluginSwitch = (name: string) => `${pluginRow(name)} [data-slot=switch]`;
+		const controlsSwitch = linkedPluginSwitch("studio.controls");
+		await browser.wait(`!!${element(controlsSwitch)}`);
+		await browser.evaluate(`${element(controlsSwitch)}.scrollIntoView({ block: "center" })`);
+		await browser.screenshot(".preview/controls-phone-plugins.png");
+		for (const name of ["studio.controls", "studio.primitives", "studio.theme"]) {
+			const selector = linkedPluginSwitch(name);
+			await browser.evaluate(`${element(selector)}.scrollIntoView({ block: "center" })`);
+			const hitArea = await browser.evaluate<boolean[]>(`(() => {
+				const control = ${element(selector)};
+				const rect = control.getBoundingClientRect();
+				const x = (rect.left + rect.right) / 2;
+				const y = (rect.top + rect.bottom) / 2;
+				return [[x - 21, y], [x + 21, y], [x, y - 21], [x, y + 21]].map(([a, b]) =>
+					control.contains(document.elementFromPoint(a, b)));
+			})()`);
+			assert.deepEqual(hitArea, [true, true, true, true], `${name} switch must have an unclipped 44px tap area`);
+		}
+		await browser.click(linkedPluginSwitch("studio.primitives"));
+		await browser.wait(`!!${element("[data-chrome-plugins-also]")}`);
+		await browser.click("[data-things-confirm-cancel]");
+		await browser.wait(`!${element("[data-chrome-plugins-also]")}`);
+		await browser.click(`${pluginRow("studio.theme")} a[href*="/-/plugin/studio.theme"]`);
+		await browser.wait(`!!${element("[data-chrome-plugin-view]")}`);
+
 		await page.open(fixture);
 		await browser.wait(`${element("[data-fixture-search]")}?.checkVisibility()`);
 		assert.equal(await browser.evaluate(`document.activeElement === ${element("[data-fixture-search]")}`), false);

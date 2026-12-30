@@ -55,6 +55,9 @@ function ToggleRow({
 	return (
 		<ValueRow
 			Icon={Icon}
+			data={
+				href === undefined ? undefined : { "data-studio-linked-switch": Icon === undefined ? "iconless" : "icon" }
+			}
 			more={href === undefined ? more : undefined}
 			label={
 				<ToggleRowLabel

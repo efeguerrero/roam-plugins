@@ -33,6 +33,16 @@
 	}
 }
 
+/* A linked switch needs room for its full hit area and the chevron before the label wraps.
+ * The marker comes from ValueRow's public data prop; other native rows keep Pi's grid. */
+div:global([data-studio-linked-switch]):has(.linkLabel) {
+	grid-template-columns: fit-content(70%) minmax(max-content, 1fr);
+}
+
+div:global([data-studio-linked-switch="icon"]):has(.linkLabel) {
+	grid-template-columns: var(--semantic-dimension-size-icon) fit-content(70%) minmax(max-content, 1fr);
+}
+
 .linkLabel {
 	color: inherit;
 	text-decoration: none;
