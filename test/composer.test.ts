@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { mkdir, mkdtemp, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import { it } from "node:test";
 import { fileURLToPath } from "node:url";
 import { BACKGROUND_CONTEXT } from "@earendil-works/pi-roam/v1";
@@ -9,6 +9,7 @@ import { ServerRuntime } from "@earendil-works/pi-roam/v1/server";
 import { SessionWorkspace } from "@earendil-works/pi-roam/v1/sessions";
 import {
 	callAnswer,
+	type OpenedPage,
 	openPage,
 	owner,
 	PHONE,
@@ -18,6 +19,7 @@ import {
 } from "@earendil-works/pi-roam/v1/testing";
 
 const ctx = BACKGROUND_CONTEXT;
+const desktop = { width: 1240, height: 840, phone: false };
 const utility = "[data-studio-composer-utility]";
 const field = "[data-composer-field]";
 const prompt = `${field} [data-message]`;
@@ -25,6 +27,7 @@ const attach = `${field} [data-composer-attach]`;
 const send = `${field} [data-composer-send]`;
 const stop = `${field} [data-composer-stop]`;
 const picker = "[data-composer-footer] [data-providers-model-trigger]";
+const modelName = `${picker} [data-providers-name]`;
 const reasoning = "[data-composer-footer] [data-providers-thinking]";
 const location = "[data-composer-footer] [data-sessions-location]";
 const context = '[data-figure="context"]';
@@ -42,34 +45,43 @@ const draft = "Can you also check the compact layout?";
 const secondLine = "Keep the same shortcuts and focus behavior.";
 const element = (selector: string) => `document.querySelector(${JSON.stringify(selector)})`;
 
+const openStudioComposerPage = (ownServer: string) =>
+	openPage(
+		{
+			plugins: [TEST_MODEL_PROVIDER],
+			as: async (server, context) => {
+				await mkdir(server.userRoot, { recursive: true });
+				await symlink(fileURLToPath(new URL("..", import.meta.url)), join(server.userRoot, "studio"), "dir");
+				await server.apply(context);
+				assert.deepEqual(server.errors, []);
+				return owner(server, context);
+			},
+			viewport: desktop,
+			colorScheme: "dark",
+			ownServer,
+		},
+		ctx,
+	);
+
+const switchStudioComposer = async (page: OpenedPage, on: boolean) => {
+	const { plugins } = (await page.server.host.registry(ServerRuntime, ctx)).value;
+	const result = await plugins.change({ kind: "switch", request: { plugins: ["studio.composer"], on } }, ctx);
+	assert.equal(result.kind, "delivered", JSON.stringify(result));
+};
+
 it("restyles a real composer and preserves its native editing, controls and live restoration", async () => {
 	const files = await mkdtemp(join(tmpdir(), "studio-composer-"));
 	const upload = join(files, "review-notes.txt");
 	await writeFile(upload, "This file belongs to the isolated composer test.\n");
 	try {
-		const page = await openPage(
-			{
-				plugins: [TEST_MODEL_PROVIDER],
-				as: async (server, context) => {
-					await mkdir(server.userRoot, { recursive: true });
-					await symlink(fileURLToPath(new URL("..", import.meta.url)), join(server.userRoot, "studio"), "dir");
-					await server.apply(context);
-					assert.deepEqual(server.errors, []);
-					return owner(server, context);
-				},
-				viewport: { width: 1240, height: 840, phone: false },
-				colorScheme: "dark",
-				ownServer: "checks the Studio Composer on an isolated Pi",
-			},
-			ctx,
-		);
+		const page = await openStudioComposerPage("checks the Studio session composer on an isolated Pi");
 		const { browser } = page;
 		const visible = (selector: string) => browser.wait(`${element(selector)}?.checkVisibility()`);
 		const focused = (selector: string) => browser.wait(`document.activeElement === ${element(selector)}`);
 		const expectActionInsets = async (
 			action: typeof send | typeof stop,
 			bottom = { min: 10, max: Infinity },
-			side = 10,
+			side = 6,
 		) => {
 			const [frame, left, right] = await Promise.all([browser.box(field), browser.box(attach), browser.box(action)]);
 			assert.ok(left.x - frame.x >= side, "Attach is inset from the left frame edge");
@@ -82,10 +94,16 @@ it("restyles a real composer and preserves its native editing, controls and live
 				assert.ok(gap >= bottom.min && gap <= bottom.max, `Action bottom gap: ${gap}px`);
 			}
 		};
-		const expectBalancedActionGlyphs = async () => {
+		const expectBalancedActionGlyphs = async ({
+			plusWidth,
+			arrowWidth,
+		}: {
+			plusWidth: number;
+			arrowWidth: number;
+		}) => {
 			const [plus, arrow] = await Promise.all([browser.box(`${attach} svg path`), browser.box(`${send} svg path`)]);
-			assert.ok(plus.width >= 17, "The painted plus has more visual weight");
-			assert.ok(arrow.width >= 14, "The arrow fills more of the unchanged Send circle");
+			assert.ok(Math.abs(plus.width - plusWidth) <= 0.5, `Visible plus: ${plus.width}px`);
+			assert.ok(Math.abs(arrow.width - arrowWidth) <= 0.5, `Visible Send arrow: ${arrow.width}px`);
 			assert.ok(Math.abs(plus.y + plus.height / 2 - (arrow.y + arrow.height / 2)) <= 1);
 			return plus;
 		};
@@ -124,6 +142,13 @@ it("restyles a real composer and preserves its native editing, controls and live
 			browser.evaluate<string>(
 				`getComputedStyle(${element(selector)}, ${JSON.stringify(pseudo)}).getPropertyValue(${JSON.stringify(property)}).trim()`,
 			);
+		const renderedTextColor = (selector: string, pseudo: string | null = null) =>
+			browser.evaluate<number[]>(`(() => {
+				const pixel = new OffscreenCanvas(1, 1).getContext('2d');
+				pixel.fillStyle = getComputedStyle(${element(selector)}, ${JSON.stringify(pseudo)}).color;
+				pixel.fillRect(0, 0, 1, 1);
+				return [...pixel.getImageData(0, 0, 1, 1).data];
+			})()`);
 		const key = async (key: string, code: string, windowsVirtualKeyCode: number, modifiers = 0) => {
 			for (const type of ["keyDown", "keyUp"])
 				await browser.call("Input.dispatchKeyEvent", {
@@ -134,11 +159,6 @@ it("restyles a real composer and preserves its native editing, controls and live
 					modifiers,
 					text: key === "Enter" && type === "keyDown" ? "\r" : undefined,
 				});
-		};
-		const switchComposer = async (on: boolean) => {
-			const { plugins } = (await page.server.host.registry(ServerRuntime, ctx)).value;
-			const result = await plugins.change({ kind: "switch", request: { plugins: ["studio.composer"], on } }, ctx);
-			assert.equal(result.kind, "delivered", JSON.stringify(result));
 		};
 		try {
 			const store = await thingsStore(page.server.host, ctx);
@@ -168,17 +188,16 @@ it("restyles a real composer and preserves its native editing, controls and live
 			assert.equal(await browser.evaluate(`${element(prompt)}.isContentEditable`), true);
 			await visible(attach);
 			assert.equal(await style(attach, "--semantic-color-background-fill-ghost-neutral"), "transparent");
+			assert.deepEqual(await renderedTextColor(prompt, "::before"), [137, 143, 168, 255]);
+			const restingAttachColor = await renderedTextColor(attach);
+			assert.deepEqual(restingAttachColor, [152, 159, 185, 255]);
 			await visible(picker);
 			await visible(reasoning);
-			assert.equal(await style(`${picker} [data-providers-name]`, "font-weight"), "600");
+			assert.equal(await style(modelName, "font-weight"), "400");
+			assert.deepEqual(await renderedTextColor(modelName), [168, 195, 247, 255]);
 			assert.equal(await style(reasoning, "text-transform"), "capitalize");
-			const reasoningColor = await browser.evaluate<number[]>(`(() => {
-				const pixel = new OffscreenCanvas(1, 1).getContext('2d');
-				pixel.fillStyle = getComputedStyle(${element(reasoning)}).color;
-				pixel.fillRect(0, 0, 1, 1);
-				return [...pixel.getImageData(0, 0, 1, 1).data];
-			})()`);
-			assert.deepEqual(reasoningColor, [150, 156, 182, 255]);
+			assert.deepEqual(await renderedTextColor(reasoning), [150, 156, 182, 255]);
+			assert.match(await style(field, "border-top-color"), /\/ 0\.18\)$/);
 			await visible(location);
 			const nativePage = await browser.evaluate("performance.timeOrigin");
 			const studioRadius = await style(field, "border-radius");
@@ -187,11 +206,13 @@ it("restyles a real composer and preserves its native editing, controls and live
 			await key("Tab", "Tab", 9);
 			await focused(attach);
 			assert.equal(await browser.evaluate(`${element(attach)}.matches(':focus-visible')`), true);
+			assert.notDeepEqual(await renderedTextColor(attach), restingAttachColor);
 			await key("Tab", "Tab", 9, 8); // Shift+Tab
 			await focused(prompt);
 			await browser.click(location);
 			await visible("[data-command-menu]");
 			await browser.escape();
+			await browser.click(prompt); // Move off the location tooltip before pressing the nearby model trigger.
 			await browser.click(picker);
 			await visible('[data-providers-model="faux-thinking"]');
 			await browser.escape();
@@ -253,6 +274,7 @@ it("restyles a real composer and preserves its native editing, controls and live
 			await clearDraft();
 
 			const emptyHeight = (await browser.box(field)).height;
+			await browser.screenshot(".preview/composer-desktop-empty.png");
 			await browser.type(prompt, draft);
 			await key("Enter", "Enter", 13, 8); // Shift+Enter
 			await browser.call("Input.insertText", { text: secondLine });
@@ -260,11 +282,22 @@ it("restyles a real composer and preserves its native editing, controls and live
 			assert.ok((await browser.box(field)).height > emptyHeight);
 			assert.equal(await style(send, "--semantic-color-background-fill-ghost-information"), "#cba6f7");
 			await expectActionInsets(send);
-			const desktopPlus = await expectBalancedActionGlyphs();
+			const desktopPlus = await expectBalancedActionGlyphs({ plusWidth: 13, arrowWidth: 12 });
 			const desktopTextX =
 				(await browser.box(prompt)).x + Number.parseFloat(await style(prompt, "padding-inline-start"));
 			assert.ok(Math.abs(desktopPlus.x - desktopTextX) <= 2, "Desktop Plus aligns with the prompt text");
 			await expectPickersInside(send);
+			const [desktopReasoning, desktopSend, desktopField, transcript] = await Promise.all([
+				browser.box(reasoning),
+				browser.box(send),
+				browser.box(field),
+				browser.box("[data-transcript-scroller]"),
+			]);
+			assert.ok(desktopSend.x - (desktopReasoning.x + desktopReasoning.width) <= 6, "The pickers sit beside Send");
+			assert.ok(
+				desktopField.y - (transcript.y + transcript.height) >= 16,
+				"The dock separates the field from the list",
+			);
 			await expectInviteBelow();
 			await browser.screenshot(".preview/composer-desktop.png");
 			await browser.click(context);
@@ -276,7 +309,7 @@ it("restyles a real composer and preserves its native editing, controls and live
 			await visible('[data-figure-detail="cost"]');
 			await browser.escape();
 
-			await switchComposer(false);
+			await switchStudioComposer(page, false);
 			await browser.wait(`!${element(utility)}`);
 			await browser.wait(`getComputedStyle(${element(field)}).borderRadius !== ${JSON.stringify(studioRadius)}`);
 			assert.match(await browser.text(prompt), /compact layout/);
@@ -288,7 +321,7 @@ it("restyles a real composer and preserves its native editing, controls and live
 			assert.ok((await browser.box(invite)).y < nativeFrame.y);
 			await browser.call("Input.dispatchMouseEvent", { type: "mouseMoved", x: 2, y: 2 });
 			await browser.screenshot(".preview/composer-native.png");
-			await switchComposer(true);
+			await switchStudioComposer(page, true);
 			await visible(utility);
 			await browser.size({ ...PHONE, width: 360 });
 			await browser.wait("matchMedia('(pointer: coarse)').matches && innerWidth === 360");
@@ -298,8 +331,9 @@ it("restyles a real composer and preserves its native editing, controls and live
 				assert.ok(rect.x >= 0 && rect.x + rect.width <= 360, `${selector} fits in the phone viewport`);
 				if (selector === attach || selector === send) assert.ok(rect.width >= 48 && rect.height >= 48);
 			}
-			await expectActionInsets(send, { min: 5, max: 8 }, 6);
+			await expectActionInsets(send, { min: 5, max: 8 });
 			await expectPickersInside(send);
+			assert.equal(await style(modelName, "font-weight"), "600");
 			const [modelButton, reasoningButton] = await Promise.all([browser.box(picker), browser.box(reasoning)]);
 			const labelGap =
 				reasoningButton.x -
@@ -368,6 +402,7 @@ it("restyles a real composer and preserves its native editing, controls and live
 			assert.equal(plus.y, submit.y, "Both actions share the pill's single row");
 			assert.ok(plus.x + plus.width <= text.x && text.x + text.width <= submit.x);
 			assert.equal(await style(prompt, "text-align"), "start");
+			assert.deepEqual(await renderedTextColor(prompt, "::before"), [166, 173, 200, 255]);
 			const placeholderInset = Number.parseFloat(await style(prompt, "inset-inline-start", "::before"));
 			const placeholderGap = text.x + placeholderInset - (plus.x + plus.width);
 			assert.ok(placeholderGap >= 0 && placeholderGap <= 4, `Placeholder gap after Attach: ${placeholderGap}px`);
@@ -396,7 +431,10 @@ it("restyles a real composer and preserves its native editing, controls and live
 				);
 			}
 			assert.equal(await style(prompt, "caret-color"), "rgb(203, 166, 247)");
-			const [expandedPrompt, attachGlyph] = await Promise.all([browser.box(prompt), expectBalancedActionGlyphs()]);
+			const [expandedPrompt, attachGlyph] = await Promise.all([
+				browser.box(prompt),
+				expectBalancedActionGlyphs({ plusWidth: 18, arrowWidth: 14.4 }),
+			]);
 			const expandedPlaceholderInset = Number.parseFloat(await style(prompt, "inset-inline-start", "::before"));
 			const expandedPlaceholderX = expandedPrompt.x + expandedPlaceholderInset;
 			assert.ok(
@@ -449,5 +487,119 @@ it("restyles a real composer and preserves its native editing, controls and live
 		}
 	} finally {
 		await rm(files, { recursive: true, force: true });
+	}
+});
+
+it("shares composer styling with New Chat and keeps Pi's first-send choices", async () => {
+	const folder = await mkdtemp(join(tmpdir(), "studio-composer-start-"));
+	try {
+		const page = await openStudioComposerPage("checks New Chat and first send on an isolated Pi");
+		const { browser } = page;
+		const start = "[data-coding-start-composer]";
+		const where = `${start} [data-coding-where]`;
+		const firstMessage = "Start in the selected folder";
+		const visible = (selector: string) => browser.wait(`${element(selector)}?.checkVisibility()`);
+		const style = (selector: string, property: string, pseudo: string | null = null) =>
+			browser.evaluate<string>(
+				`getComputedStyle(${element(selector)}, ${JSON.stringify(pseudo)}).getPropertyValue(${JSON.stringify(property)}).trim()`,
+			);
+		const expectInCardPickers = async () => {
+			await visible(reasoning);
+			const [card, model, level, submit] = await Promise.all([
+				browser.box(field),
+				browser.box(picker),
+				browser.box(reasoning),
+				browser.box(send),
+			]);
+			assert.ok(model.y >= card.y && level.y + level.height <= card.y + card.height, "Pickers are inside the card");
+			assert.ok(model.x + model.width <= level.x && level.x + level.width <= submit.x);
+			return submit.x - (level.x + level.width);
+		};
+		try {
+			const store = await thingsStore(page.server.host, ctx);
+			await testModelProvider(page.server, { workspace: store.pi, by: page.as, name: "Preview" }, ctx);
+			await page.open(`/w/${store.pi}?app=pi.coding.app`);
+			await visible(where);
+			await visible(picker);
+			assert.ok((await browser.box(where)).y < (await browser.box(field)).y, "Work in stays above the card");
+			assert.equal(await browser.evaluate(`!${element(utility)} && !${element(invite)}`), true);
+			const startRadius = await style(field, "border-radius");
+			const startPlaceholder = await style(prompt, "color", "::before");
+			await switchStudioComposer(page, false);
+			await browser.wait(`getComputedStyle(${element(field)}).borderRadius !== ${JSON.stringify(startRadius)}`);
+			const nativeCard = await browser.box(field);
+			assert.ok((await browser.box(picker)).y >= nativeCard.y + nativeCard.height);
+			await switchStudioComposer(page, true);
+			await browser.wait(`getComputedStyle(${element(field)}).borderRadius === ${JSON.stringify(startRadius)}`);
+			await browser.click(picker);
+			await browser.click('[data-providers-model="faux-thinking"]');
+			await browser.click(reasoning);
+			await browser.click('[data-providers-level="high"]');
+			await browser.wait(`${element(reasoning)}?.textContent.includes('high')`);
+			assert.ok((await expectInCardPickers()) <= 6, "New Chat pickers sit beside Send on desktop");
+			await browser.screenshot(".preview/composer-new-chat-desktop.png");
+
+			await browser.size({ ...PHONE, width: 240 });
+			await browser.wait("innerWidth === 240");
+			await browser.evaluate(`document.activeElement.blur()`);
+			await browser.settled(field);
+			await visible(picker);
+			const narrowCard = await browser.box(field);
+			assert.ok(
+				(await browser.box(picker)).y >= narrowCard.y + narrowCard.height,
+				"Pickers fall back below a very narrow card",
+			);
+
+			await browser.size({ ...PHONE, width: 360 });
+			await browser.wait("matchMedia('(pointer: coarse)').matches && innerWidth === 360");
+			await browser.evaluate(`document.activeElement.blur()`);
+			await browser.wait(`getComputedStyle(${element(field)}).display === 'grid'`);
+			await browser.settled(field);
+			assert.equal(await browser.evaluate(`${element(picker)}.checkVisibility()`), false);
+			const pill = await browser.box(field);
+			await browser.screenshot(".preview/composer-new-chat-phone-pill.png");
+			const text = await browser.box(prompt);
+			await browser.call("Input.dispatchTouchEvent", {
+				type: "touchStart",
+				touchPoints: [{ x: text.x + text.width / 2, y: text.y + text.height / 2 }],
+			});
+			await browser.call("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+			await browser.wait(`document.activeElement === ${element(prompt)}`);
+			await browser.settled(field);
+			assert.ok((await browser.box(field)).height > pill.height);
+			await expectInCardPickers();
+			await browser.screenshot(".preview/composer-new-chat-phone-focused.png");
+			await browser.size({ ...PHONE, width: 360, height: PHONE.height - 280 });
+			await browser.wait(`document.querySelector('[data-composer][data-keyboard-up]') !== null`);
+			await expectInCardPickers();
+
+			await browser.size(desktop);
+			await browser.click(where);
+			await browser.click('[data-command-row="No project"]');
+			await browser.type("[data-command-menu] input", folder);
+			await browser.click(`[data-command-row=${JSON.stringify(`Use ${folder}`)}]`);
+			const folderName = basename(folder);
+			await browser.wait(`${element(where)}?.textContent.includes(${JSON.stringify(folderName)})`);
+			await browser.type(prompt, firstMessage);
+			await browser.click(send);
+			await visible(utility);
+			await browser.wait(
+				`${element("[data-transcript-user]")}?.textContent.includes(${JSON.stringify(firstMessage)})`,
+			);
+			await browser.wait(`${element(reasoning)}?.textContent.includes('high')`);
+			assert.equal(await browser.text(modelName), "faux-thinking");
+			assert.equal(await style(field, "border-radius"), startRadius);
+			assert.equal(await style(prompt, "color", "::before"), startPlaceholder);
+			await browser.click(location);
+			await browser.wait(`Array.from(document.querySelectorAll('[data-command-menu] [data-command-row]')).some(row =>
+				row.querySelector('[data-command-label]')?.textContent.endsWith(${JSON.stringify(folderName)}) &&
+				row.querySelector('[data-command-hint]')?.textContent === 'Current')`);
+			assert.deepEqual(browser.errors, []);
+			assert.deepEqual(page.server.errors, []);
+		} finally {
+			await page.close(ctx);
+		}
+	} finally {
+		await rm(folder, { recursive: true, force: true });
 	}
 });

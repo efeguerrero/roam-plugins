@@ -1,9 +1,17 @@
-/* Reposition the original controls without remounting them. Browsers without CSS
-   anchors and action rows with plugin buttons keep the footer pickers. */
+/* Reserve real space above the desktop card instead of letting the list run against it. */
+@media not (pointer: coarse) {
+  [data-main-foot]:has(> [data-composer] > [data-composer-footer] > [data-studio-composer-utility]) {
+    padding-block-start: var(--semantic-dimension-space-padding-x-large);
+  }
+}
+
+/* Anchor the original picker controls without remounting them. In New Chat the
+   native footer is the picker row; in a session the pickers have their own group. */
 @supports (anchor-scope: --studio-composer-action) and (inset-inline-start: anchor(--studio-composer-action end)) {
-  [data-composer]:has(> [data-composer-footer] > [data-studio-composer-utility]):has(
-    > [data-composer-field] > * > :is([data-composer-attach], [data-composer-chat-mode]) + :last-child
-  ) {
+  :is(
+    [data-coding-start-composer] > [data-composer],
+    [data-composer]:has(> [data-composer-footer] > [data-studio-composer-utility])
+  ):has(> [data-composer-field] > * > :is([data-composer-attach], [data-composer-chat-mode]) + :last-child) {
     position: relative;
     anchor-scope: --studio-composer-leading-action, --studio-composer-trailing-action;
 
@@ -15,46 +23,72 @@
       anchor-name: --studio-composer-trailing-action;
     }
 
-    & > [data-composer-footer] > [data-studio-composer-utility] > .studio-composer-pickers {
-      position: absolute;
-      inset-inline-start: calc(anchor(--studio-composer-leading-action end) + var(--semantic-dimension-space-padding-xx-small));
-      inset-inline-end: calc(anchor(--studio-composer-trailing-action start) + var(--semantic-dimension-space-padding-x-small));
-      inset-block-start: anchor(--studio-composer-trailing-action center);
-      translate: 0 -50%;
-      align-items: center;
-      pointer-events: none;
+    /* Leave the pickers in the footer below this width or when the action row
+       has contributed controls. New Chat's picker-only footer can also contain
+       the native selects' hidden form inputs. */
+    @container (inline-size >= 16rem) {
+      & > [data-composer-footer]:has(> [data-providers-picker]):not(
+        :has(> :not([data-providers-picker], input[aria-hidden="true"][tabindex="-1"]))
+      ),
+      & > [data-composer-footer] > [data-studio-composer-utility] > .studio-composer-pickers {
+        position: absolute;
+        inset-inline-start: calc(anchor(--studio-composer-leading-action end) + var(--semantic-dimension-space-padding-xx-small));
+        inset-inline-end: calc(anchor(--studio-composer-trailing-action start) + var(--semantic-dimension-space-padding-x-small));
+        inset-block-start: anchor(--studio-composer-trailing-action center);
+        translate: 0 -50%;
+        display: var(--studio-composer-anchored-pickers-display, flex);
+        align-items: center;
+        pointer-events: none;
 
-      & > * {
-        pointer-events: auto;
-      }
-
-      @media (pointer: coarse) and (prefers-reduced-motion: no-preference) {
-        @container (inline-size <= 40rem) {
-          transition: opacity var(--semantic-transition-fade);
-
-          @starting-style {
-            opacity: 0;
-          }
+        & > * {
+          pointer-events: auto;
         }
-      }
-    }
 
-    @media (pointer: coarse) and (not (any-pointer: fine)) {
-      /* Keep only the in-card pickers and any native contributed footer controls
-         when Pi reports the keyboard. The utility strip takes no layout space. */
-      &[data-keyboard-up]:has(> [data-composer-field]:focus-within) > [data-composer-footer] {
-        display: flex;
+        &[data-composer-footer] {
+          /* When the whole footer is the picker row, use the card's insets instead of the footer's. */
+          margin: 0;
+          padding: 0;
+          flex-wrap: nowrap;
+          column-gap: 0;
 
-        & > [data-studio-composer-utility] {
-          display: contents;
-
-          & > .studio-composer-status {
-            display: none;
+          /* Pi hides native footer contents while the keyboard is up. These are now in the card. */
+          & > [data-providers-picker] {
+            display: inline-flex;
           }
         }
 
-        &:not(:has(> :not([data-studio-composer-utility]))) {
-          display: contents;
+        @media not (pointer: coarse) {
+          justify-content: flex-end;
+        }
+
+        @media (pointer: coarse) and (prefers-reduced-motion: no-preference) {
+          @container (inline-size <= 40rem) {
+            transition: opacity var(--semantic-transition-fade);
+
+            @starting-style {
+              opacity: 0;
+            }
+          }
+        }
+      }
+
+      @media (pointer: coarse) and (not (any-pointer: fine)) {
+        /* In sessions, keep only the in-card pickers and any contributed footer
+           controls when Pi reports the keyboard. The utility strip takes no space. */
+        &[data-keyboard-up]:has(> [data-composer-field]:focus-within) > [data-composer-footer]:has(> [data-studio-composer-utility]) {
+          display: flex;
+
+          & > [data-studio-composer-utility] {
+            display: contents;
+
+            & > .studio-composer-status {
+              display: none;
+            }
+          }
+
+          &:not(:has(> :not([data-studio-composer-utility]))) {
+            display: contents;
+          }
         }
       }
     }

@@ -1,216 +1,281 @@
-/* Only session composers drawing our footer. Leave the start screen and other hosts alone. */
-[data-composer]:has(> [data-composer-footer] > [data-studio-composer-utility]) > [data-composer-field] {
-  --studio-composer-action-inset: var(--semantic-dimension-space-padding-small);
-  --studio-composer-action-gutter: calc(2 * var(--studio-composer-action-inset));
-  --studio-composer-action-side-gap: var(--studio-composer-action-inset);
-  --studio-composer-plus-size: calc(var(--semantic-dimension-size-medium) + var(--semantic-dimension-space-padding-x-small));
-  /* Match the card's curve to the round button face and its gutter. */
-  border-radius: calc(var(--semantic-dimension-size-medium) / 2 + var(--studio-composer-action-gutter));
-  padding-block-end: calc(var(--studio-composer-action-gutter) - var(--semantic-dimension-border-width-small));
+/* Pi's New Chat and session hosts both render the same composer field. */
+:is(
+  [data-coding-start-composer] > [data-composer],
+  [data-composer]:has(> [data-composer-footer] > [data-studio-composer-utility])
+) {
+  & > [data-composer-field] {
+    --studio-composer-action-inset: var(--semantic-dimension-space-padding-small);
+    --studio-composer-action-gutter: calc(2 * var(--studio-composer-action-inset));
+    --studio-composer-action-side-gap: var(--studio-composer-action-inset);
+    --studio-composer-plus-size: calc(var(--semantic-dimension-size-small) + var(--semantic-dimension-space-padding-xx-small));
+    --studio-composer-send-size: var(--semantic-dimension-size-icon);
+    border-radius: calc(var(--semantic-dimension-radius-large) + var(--semantic-dimension-space-padding-x-small));
+    padding-block-end: calc(var(--studio-composer-action-gutter) - var(--semantic-dimension-border-width-small));
 
-  /* Size the painted icons consistently across desktop and touch without enlarging the buttons. */
-  & [data-composer-attach] {
-    margin-inline-start: var(--semantic-dimension-space-padding-x-small);
+    /* The smaller desktop plus still shares the prompt's left edge. Only the glyph sizes change. */
+    & [data-composer-attach] {
+      margin-inline-start: 0;
 
-    & > svg {
-      flex: none;
-      inline-size: var(--studio-composer-plus-size);
-      block-size: var(--studio-composer-plus-size);
-    }
-  }
-
-  & [data-composer-send] > svg {
-    inline-size: var(--semantic-dimension-size-small);
-    block-size: var(--semantic-dimension-size-small);
-  }
-
-  & :is([data-composer-send], [data-composer-stop]) {
-    margin-inline-end: var(--studio-composer-action-side-gap);
-  }
-}
-
-/* Keep native focus, drag, pressed and disabled behavior. Use Pi's palette (Mauve in Studio Theme). */
-@media not (forced-colors: active) {
-  [data-composer]:has(> [data-composer-footer] > [data-studio-composer-utility]) > [data-composer-field] {
-    --studio-composer-fill: color-mix(in srgb, var(--semantic-color-background-fill-secondary) 45%, var(--semantic-color-background-canvas));
-    --studio-composer-edge: color-mix(in srgb, var(--semantic-color-text-primary) 14%, transparent);
-    background: var(--studio-composer-fill);
-    border-color: var(--studio-composer-edge);
-
-    /* The frame stays neutral; individual controls retain their native focus rings. */
-    &:focus-within {
-      border-color: color-mix(in srgb, var(--semantic-color-text-primary) 32%, transparent);
-    }
-
-    &[data-drag-over] {
-      border-color: var(--semantic-color-border-primary);
-      border-style: dashed;
-    }
-
-    & [data-message] {
-      caret-color: var(--semantic-color-focus-ring);
-    }
-
-    & [data-composer-send] {
-      --semantic-color-icon-information: var(--semantic-color-icon-on-selected-fill);
-      --semantic-color-background-fill-ghost-information: var(--semantic-color-background-fill-primary);
-      --semantic-color-background-fill-ghost-information-hover: var(--semantic-color-background-fill-primary-hover);
-      --semantic-color-background-fill-ghost-information-active: var(--semantic-color-background-fill-primary-active);
-      border-radius: var(--semantic-dimension-radius-full);
-
-      &:disabled {
-        --semantic-color-icon-information: var(--semantic-color-text-secondary);
-        --semantic-color-background-fill-ghost-information: var(--semantic-color-background-fill-secondary-hover);
+      & > svg {
+        flex: none;
+        inline-size: var(--studio-composer-plus-size);
+        block-size: var(--studio-composer-plus-size);
       }
     }
 
-    & [data-composer-stop] {
-      --semantic-color-icon-information: var(--semantic-color-text-negative);
-      --semantic-color-focus-halo: var(--semantic-color-focus-halo-negative);
-      --semantic-color-background-fill-ghost-information: color-mix(in srgb, var(--semantic-color-text-negative) 16%, transparent);
-      --semantic-color-background-fill-ghost-information-hover: color-mix(in srgb, var(--semantic-color-text-negative) 23%, transparent);
-      --semantic-color-background-fill-ghost-information-active: color-mix(in srgb, var(--semantic-color-text-negative) 30%, transparent);
-      border-radius: var(--semantic-dimension-radius-full);
-    }
-
-    & [data-composer-attach] {
-      --semantic-color-background-fill-ghost-neutral: transparent;
-      border-radius: var(--semantic-dimension-radius-full);
-    }
-  }
-}
-
-@media (pointer: coarse) {
-  [data-composer]:has(> [data-composer-footer] > [data-studio-composer-utility]) > [data-composer-field] {
-    /* The larger touch targets already have space around their visible faces. */
-    --studio-composer-touch-target: max(3rem, var(--semantic-dimension-size-x-large));
-    --studio-composer-pill-size: calc(var(--studio-composer-touch-target) + 2 * var(--studio-composer-action-inset));
-    --studio-composer-action-side-gap: var(--semantic-dimension-space-padding-x-small);
-    padding-block-end: calc(var(--studio-composer-action-inset) - var(--semantic-dimension-border-width-small));
-
-    & :is([data-composer-send], [data-composer-stop], [data-composer-attach]) {
-      min-inline-size: var(--studio-composer-touch-target);
-      min-block-size: var(--studio-composer-touch-target);
+    & [data-composer-send] > svg {
+      inline-size: var(--studio-composer-send-size);
+      block-size: var(--studio-composer-send-size);
     }
 
     & :is([data-composer-send], [data-composer-stop]) {
-      margin-inline-end: 0;
+      margin-inline-end: var(--studio-composer-action-side-gap);
     }
+  }
 
-    /* Align the painted + with the prompt without moving or shrinking its hit area. */
-    & [data-composer-attach] {
-      justify-content: start;
-      margin-inline-start: 0;
+  /* Keep native focus, drag, pressed and disabled behavior. Use Pi's palette (Mauve in Studio Theme). */
+  @media not (forced-colors: active) {
+    & > [data-composer-field] {
+      --studio-composer-fill: color-mix(in srgb, var(--semantic-color-background-fill-secondary) 45%, var(--semantic-color-background-canvas));
+      --studio-composer-edge-strength: 8%;
+      --studio-composer-focus-edge-strength: 18%;
+      background: var(--studio-composer-fill);
+      border-color: color-mix(in srgb, var(--semantic-color-text-primary) var(--studio-composer-edge-strength), transparent);
 
-      &::before {
-        /* Keep Pi's hover and pressed face centered on the shifted icon. */
-        inset-inline: calc((var(--studio-composer-plus-size) - var(--semantic-dimension-size-medium)) / 2) auto;
-        margin-inline: 0;
+      @media (pointer: coarse) {
+        --studio-composer-edge-strength: 14%;
+        --studio-composer-focus-edge-strength: 32%;
+      }
+
+      @media not (pointer: coarse) {
+        --studio-composer-desktop-muted: color-mix(in srgb, var(--semantic-color-text-secondary) 90%, var(--semantic-color-background-canvas));
+
+        & [data-message][data-empty]:not([data-composing])::before {
+          color: var(--studio-composer-desktop-muted);
+          color: light-dark(
+            var(--studio-composer-desktop-muted),
+            color-mix(in srgb, var(--semantic-color-text-secondary) 79%, var(--semantic-color-background-canvas))
+          );
+        }
+
+        & [data-composer-attach]:not(:hover, :active, :focus-visible) {
+          color: var(--studio-composer-desktop-muted);
+        }
+      }
+
+      /* The frame stays neutral; individual controls retain their native focus rings. */
+      &:focus-within {
+        border-color: color-mix(in srgb, var(--semantic-color-text-primary) var(--studio-composer-focus-edge-strength), transparent);
+      }
+
+      &[data-drag-over] {
+        border-color: var(--semantic-color-border-primary);
+        border-style: dashed;
+      }
+
+      & [data-message] {
+        caret-color: var(--semantic-color-focus-ring);
+      }
+
+      & [data-composer-send] {
+        --semantic-color-icon-information: var(--semantic-color-icon-on-selected-fill);
+        --semantic-color-background-fill-ghost-information: var(--semantic-color-background-fill-primary);
+        --semantic-color-background-fill-ghost-information-hover: var(--semantic-color-background-fill-primary-hover);
+        --semantic-color-background-fill-ghost-information-active: var(--semantic-color-background-fill-primary-active);
+        border-radius: var(--semantic-dimension-radius-full);
+
+        &:disabled {
+          --semantic-color-icon-information: var(--semantic-color-text-secondary);
+          --semantic-color-background-fill-ghost-information: var(--semantic-color-background-fill-secondary-hover);
+        }
+      }
+
+      & [data-composer-stop] {
+        --semantic-color-icon-information: var(--semantic-color-text-negative);
+        --semantic-color-focus-halo: var(--semantic-color-focus-halo-negative);
+        --semantic-color-background-fill-ghost-information: color-mix(in srgb, var(--semantic-color-text-negative) 16%, transparent);
+        --semantic-color-background-fill-ghost-information-hover: color-mix(in srgb, var(--semantic-color-text-negative) 23%, transparent);
+        --semantic-color-background-fill-ghost-information-active: color-mix(in srgb, var(--semantic-color-text-negative) 30%, transparent);
+        border-radius: var(--semantic-dimension-radius-full);
+      }
+
+      & [data-composer-attach] {
+        --semantic-color-background-fill-ghost-neutral: transparent;
+        border-radius: var(--semantic-dimension-radius-full);
       }
     }
   }
 
-  @container (inline-size <= 40rem) {
-    @media (prefers-reduced-motion: no-preference) {
-      @supports (transition-behavior: allow-discrete) {
-        [data-composer]:has(> [data-composer-footer] > [data-studio-composer-utility])
-          > [data-composer-field][data-empty]:not([data-disabled], [data-readonly], [data-drag-over], :has([data-message][data-composing])):has(
-            > * > [data-composer-attach] + :last-child
-          ):has([data-composer-send]) {
-          --studio-composer-press-motion: var(--semantic-transition-movement-release);
-          /* One native text line plus the prompt's vertical padding and row gap.
-             Only the empty field has a set height; drafts and IME size naturally. */
-          --studio-composer-empty-prompt-row: calc(
-            var(--semantic-typography-ui-primary-font-size) * var(--semantic-typography-ui-primary-line-height) +
-            2 * var(--studio-composer-action-inset) + var(--semantic-dimension-space-control-gap-small)
-          );
-          block-size: calc(var(--studio-composer-pill-size) + var(--studio-composer-prompt-row, var(--studio-composer-empty-prompt-row)));
-          overflow: var(--studio-composer-pill-overflow, visible);
-          /* The action row stays against the bottom as the editor opens above it. */
-          justify-content: unsafe flex-end;
-          transition:
-            background-color var(--semantic-transition-feedback),
-            scale var(--studio-composer-press-motion),
-            block-size var(--semantic-transition-movement-indicator),
-            border-radius var(--semantic-transition-movement-indicator),
-            border-color var(--semantic-transition-feedback),
-            overflow var(--semantic-transition-movement-indicator-duration) step-end allow-discrete;
+  @media (pointer: coarse) {
+    & > [data-composer-field] {
+      /* The larger touch targets already have space around their visible faces. */
+      --studio-composer-touch-target: max(3rem, var(--semantic-dimension-size-x-large));
+      --studio-composer-pill-size: calc(var(--studio-composer-touch-target) + 2 * var(--studio-composer-action-inset));
+      --studio-composer-action-side-gap: var(--semantic-dimension-space-padding-x-small);
+      --studio-composer-plus-size: calc(var(--semantic-dimension-size-medium) + var(--semantic-dimension-space-padding-x-small));
+      --studio-composer-send-size: var(--semantic-dimension-size-small);
+      border-radius: calc(var(--semantic-dimension-size-medium) / 2 + var(--studio-composer-action-gutter));
+      padding-block-end: calc(var(--studio-composer-action-inset) - var(--semantic-dimension-border-width-small));
 
-          &[data-pressed] {
-            --studio-composer-press-motion: var(--semantic-transition-movement-press);
-          }
+      & :is([data-composer-send], [data-composer-stop], [data-composer-attach]) {
+        min-inline-size: var(--studio-composer-touch-target);
+        min-block-size: var(--studio-composer-touch-target);
+      }
 
-          & > * {
-            flex-shrink: 0;
-          }
+      & :is([data-composer-send], [data-composer-stop]) {
+        margin-inline-end: 0;
+      }
 
-          /* Let the placeholder appear after the top line has room to be read. */
-          &:focus-within [data-message][data-empty]::before {
-            animation: studio-composer-placeholder-in 120ms ease-out 80ms backwards;
-          }
+      /* Align the painted + with the prompt without moving or shrinking its hit area. */
+      & [data-composer-attach] {
+        justify-content: start;
+
+        &::before {
+          /* Keep Pi's hover and pressed face centered on the shifted icon. */
+          inset-inline: calc((var(--studio-composer-plus-size) - var(--semantic-dimension-size-medium)) / 2) auto;
+          margin-inline: 0;
         }
       }
     }
 
-    /* Compact only the empty, idle field with Pi's basic Attach + Send row. Leave Stop,
-       chat mode and rows with contributed controls in their native two-row layout. */
-    [data-composer]:has(> [data-composer-footer] > [data-studio-composer-utility])
-      > [data-composer-field][data-empty]:not(:focus-within, [data-disabled], [data-readonly], [data-drag-over]):has(
-        > * > [data-composer-attach] + :last-child
-      ):has([data-composer-send]) {
-      --studio-composer-action-side-gap: var(--studio-composer-action-inset);
-      --studio-composer-prompt-row: 0px;
-      --studio-composer-pill-overflow: clip;
-      display: grid;
-      grid-template-columns: auto minmax(0, 1fr) auto;
-      column-gap: 0;
-      align-items: center;
-      align-content: end;
-      border-radius: calc(var(--studio-composer-pill-size) / 2);
+    @container (inline-size <= 40rem) {
+      @media (prefers-reduced-motion: no-preference) {
+        @supports (transition-behavior: allow-discrete) {
+          &
+            > [data-composer-field][data-empty]:not([data-disabled], [data-readonly], [data-drag-over], :has([data-message][data-composing])):has(
+              > * > [data-composer-attach] + :last-child
+            ):has([data-composer-send]) {
+            --studio-composer-press-motion: var(--semantic-transition-movement-release);
+            /* One native text line plus the prompt's vertical padding and row gap.
+               Only the empty field has a set height; drafts and IME size naturally. */
+            --studio-composer-empty-prompt-row: calc(
+              var(--semantic-typography-ui-primary-font-size) * var(--semantic-typography-ui-primary-line-height) +
+              2 * var(--studio-composer-action-inset) + var(--semantic-dimension-space-control-gap-small)
+            );
+            block-size: calc(var(--studio-composer-pill-size) + var(--studio-composer-prompt-row, var(--studio-composer-empty-prompt-row)));
+            overflow: var(--studio-composer-pill-overflow, visible);
+            /* The action row stays against the bottom as the editor opens above it. */
+            justify-content: unsafe flex-end;
+            transition:
+              background-color var(--semantic-transition-feedback),
+              scale var(--studio-composer-press-motion),
+              block-size var(--semantic-transition-movement-indicator),
+              border-radius var(--semantic-transition-movement-indicator),
+              border-color var(--semantic-transition-feedback),
+              overflow var(--semantic-transition-movement-indicator-duration) step-end allow-discrete;
 
-      & > :has([data-message]) {
-        grid-area: 1 / 2;
-        margin-inline: 0;
-      }
+            &[data-pressed] {
+              --studio-composer-press-motion: var(--semantic-transition-movement-press);
+            }
 
-      /* Elanor positions the placeholder separately from the editable text. Inset both just past Attach's hit box. */
-      & [data-message] {
-        --studio-composer-pill-prompt-inset: var(--semantic-dimension-space-padding-xx-small);
-        text-align: start;
-        padding-inline-start: var(--studio-composer-pill-prompt-inset);
+            & > * {
+              flex-shrink: 0;
+            }
 
-        &::before {
-          inset-inline-start: var(--studio-composer-pill-prompt-inset);
+            /* Let the placeholder appear after the top line has room to be read. */
+            &:focus-within [data-message][data-empty]::before {
+              animation: studio-composer-placeholder-in 120ms ease-out 80ms backwards;
+            }
+          }
         }
       }
 
-      /* Only the controls wrapper loses its layout box: native buttons and DOM order stay intact. */
-      & > :has([data-composer-send]) {
-        display: contents;
-      }
+      /* Compact only the empty, idle field with Pi's basic Attach + Send row. Leave Stop,
+         chat mode and rows with contributed controls in their native two-row layout. */
+      &
+        > [data-composer-field][data-empty]:not(:focus-within, [data-disabled], [data-readonly], [data-drag-over]):has(
+          > * > [data-composer-attach] + :last-child
+        ):has([data-composer-send]) {
+        --studio-composer-action-side-gap: var(--studio-composer-action-inset);
+        --studio-composer-prompt-row: 0px;
+        --studio-composer-pill-overflow: clip;
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        column-gap: 0;
+        align-items: center;
+        align-content: end;
+        border-radius: calc(var(--studio-composer-pill-size) / 2);
 
-      & [data-composer-attach] {
-        grid-area: 1 / 1;
-        justify-content: center;
-        margin-inline-start: var(--studio-composer-action-side-gap);
+        & > :has([data-message]) {
+          grid-area: 1 / 2;
+          margin-inline: 0;
+        }
 
-        &::before {
-          inset-inline: 0;
-          margin-inline: auto;
+        /* Elanor positions the placeholder separately from the editable text. Inset both just past Attach's hit box. */
+        & [data-message] {
+          --studio-composer-pill-prompt-inset: var(--semantic-dimension-space-padding-xx-small);
+          text-align: start;
+          padding-inline-start: var(--studio-composer-pill-prompt-inset);
+
+          &::before {
+            inset-inline-start: var(--studio-composer-pill-prompt-inset);
+          }
+        }
+
+        /* Only the controls wrapper loses its layout box: native buttons and DOM order stay intact. */
+        & > :has([data-composer-send]) {
+          display: contents;
+        }
+
+        & [data-composer-attach] {
+          grid-area: 1 / 1;
+          justify-content: center;
+          margin-inline-start: var(--studio-composer-action-side-gap);
+
+          &::before {
+            inset-inline: 0;
+            margin-inline: auto;
+          }
+        }
+
+        & [data-composer-send] {
+          grid-area: 1 / 3;
+          margin-inline-end: var(--studio-composer-action-side-gap);
+        }
+
+        /* In the idle pill the prompt takes the toolbar's place. */
+        & ~ [data-composer-footer] {
+          --studio-composer-anchored-pickers-display: none;
         }
       }
+    }
+  }
 
-      & [data-composer-send] {
-        grid-area: 1 / 3;
-        margin-inline-end: var(--studio-composer-action-side-gap);
+  & :is([data-composer-footer], .studio-composer-pickers) {
+    & > :is([data-providers-model-trigger], [data-providers-picker="read"]) [data-providers-name] {
+      @media (pointer: coarse) {
+        font-weight: var(--semantic-font-weight-ui-emphasis);
       }
 
-      /* In the idle pill the prompt takes the toolbar's place. */
-      @supports (anchor-scope: --studio-composer-action) and (inset-inline-start: anchor(--studio-composer-action end)) {
-        & ~ [data-composer-footer] .studio-composer-pickers {
-          display: none;
+      @media not (pointer: coarse) {
+        @media not (forced-colors: active) {
+          color: color-mix(in srgb, var(--semantic-color-text-information) 55%, var(--semantic-color-text-primary));
         }
       }
+    }
+
+    /* Use a word-space between the model name and level without joining their controls. */
+    &:has(> [data-providers-thinking]) > [data-providers-model-trigger],
+    & > [data-providers-picker="read"]:has(+ [data-providers-picker="read"]) {
+      padding-inline-end: 0;
+    }
+
+    & > :is([data-providers-thinking], [data-providers-picker="read"] + [data-providers-picker="read"]) {
+      padding-inline: var(--semantic-dimension-space-padding-xx-small) var(--semantic-dimension-space-padding-large);
+      text-transform: capitalize;
+
+      @media not (pointer: coarse) {
+        padding-inline-end: var(--semantic-dimension-space-padding-small);
+      }
+
+      @media not (forced-colors: active) {
+        color: color-mix(in srgb, var(--semantic-color-text-secondary) 88%, var(--semantic-color-background-canvas));
+      }
+    }
+
+    & > [data-providers-picker="read"] {
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
   }
 }
@@ -241,30 +306,6 @@
 .studio-composer-pickers {
   flex: 1 1 10rem;
   column-gap: 0;
-
-  & [data-providers-name] {
-    font-weight: var(--semantic-font-weight-ui-emphasis);
-  }
-}
-
-/* Use a word-space between the model name and level without joining their controls. */
-.studio-composer-pickers:has(> [data-providers-thinking]) > [data-providers-model-trigger],
-.studio-composer-pickers > [data-providers-picker="read"]:has(+ [data-providers-picker="read"]) {
-  padding-inline-end: 0;
-}
-
-.studio-composer-pickers > :is([data-providers-thinking], [data-providers-picker="read"] + [data-providers-picker="read"]) {
-  padding-inline: var(--semantic-dimension-space-padding-xx-small) var(--semantic-dimension-space-padding-large);
-  text-transform: capitalize;
-
-  @media not (forced-colors: active) {
-    color: color-mix(in srgb, var(--semantic-color-text-secondary) 88%, var(--semantic-color-background-canvas));
-  }
-}
-
-.studio-composer-pickers > [data-providers-picker="read"] {
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .studio-composer-status {

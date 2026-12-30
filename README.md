@@ -36,7 +36,7 @@ Enable **Studio Controls** on Pi’s Plugins page to use the Mira controls on sh
 
 ## Composer
 
-Turn on **Studio Composer** for a quieter writing surface in existing conversations. It keeps Pi’s editor, picker actions and usage popovers native. Pair it with Studio Theme in Dark appearance for the Mocha/Mauve palette. Turn it off to restore the native composer. See the [plugin README](plugins/composer/README.md) for scope and preview details.
+Turn on **Studio Composer** for the same quieter writing surface in New Chat and existing conversations. It keeps Pi’s editor, first send, picker actions and usage popovers native. Pair it with Studio Theme in Dark appearance for the Mocha/Mauve palette. Turn it off to restore the native composer. See the [plugin README](plugins/composer/README.md) for scope and preview details.
 
 ## Development
 

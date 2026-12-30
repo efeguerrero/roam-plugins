@@ -3,7 +3,7 @@
   "name": "studio.composer",
   "version": "0.1.0",
   "title": "Studio Composer",
-  "description": "A quieter writing surface and utility strip for Pi Roam conversations.",
+  "description": "A quieter writing surface for New Chat and existing conversations, with a session utility strip.",
   "icon": "edit",
   "requires": ["pi.transcript", "studio.primitives"]
 }
