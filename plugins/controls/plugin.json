@@ -1,0 +1,9 @@
+{
+  "$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+  "name": "studio.controls",
+  "version": "0.1.0",
+  "title": "Studio Controls",
+  "description": "Studio Primitives for Pi Roam's shared settings controls, search and confirmations.",
+  "icon": "settings",
+  "requires": ["studio.primitives"]
+}

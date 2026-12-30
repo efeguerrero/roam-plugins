@@ -1,0 +1,91 @@
+/* ValueRow still owns the list item, grid, dividers and More action. Its item is the containing block. */
+.rowPress::after {
+	position: absolute;
+	inset: 0;
+	content: "";
+	cursor: pointer;
+}
+
+.rowPress:focus-visible::after {
+	border-radius: var(--semantic-dimension-radius-small);
+	outline: var(--semantic-dimension-border-width-focus-halo) solid var(--semantic-color-focus-halo);
+	outline-offset: calc(-1 * var(--semantic-dimension-border-width-focus-halo));
+}
+
+.toggleEnd {
+	position: relative;
+	display: flex;
+	flex: none;
+	align-items: center;
+	padding: 4px;
+}
+
+@media (pointer: coarse) {
+	/* Keep the toggle's hit area inside ValueRow's clipped end column. */
+	.toggleEnd {
+		min-block-size: 44px;
+		min-inline-size: 44px;
+		justify-content: center;
+	}
+
+	.toggleEnd label:is([data-slot="switch"], [data-slot="checkbox"])::after {
+		inset: calc((44px - 100%) / -2);
+	}
+}
+
+.linkLabel {
+	color: inherit;
+	text-decoration: none;
+}
+
+.readOnlyLabel {
+	opacity: var(--semantic-number-opacity-disabled);
+}
+
+.inputEnd {
+	display: flex;
+	flex: 1;
+	align-items: center;
+	gap: var(--semantic-dimension-space-gap-x-small);
+	min-inline-size: 0;
+	padding: 4px;
+}
+
+.inputLabel {
+	cursor: text;
+}
+
+.searchField {
+	align-self: stretch;
+	padding: var(--search-field-ring-room, var(--semantic-dimension-border-width-focus-halo));
+}
+
+.searchField input[type="search"]::-webkit-search-cancel-button {
+	display: none;
+}
+
+.choiceEnd {
+	min-inline-size: 0;
+	max-inline-size: 100%;
+	padding: 4px;
+}
+
+.errorLine {
+	display: flex;
+	align-items: baseline;
+	gap: var(--semantic-dimension-space-gap-x-small);
+	margin: 0;
+	padding-block: var(--semantic-dimension-space-padding-x-small);
+	padding-inline: var(--semantic-dimension-space-padding-small);
+	color: var(--semantic-color-text-negative);
+	font: var(--semantic-typography-ui-secondary);
+	overflow-wrap: anywhere;
+	user-select: text;
+}
+
+.errorIcon {
+	flex: none;
+	align-self: start;
+	inline-size: var(--semantic-dimension-size-icon-small);
+	block-size: 1lh;
+}

@@ -1,0 +1,6 @@
+{
+	"name": "test.controls-fixture",
+	"version": "0.1.0",
+	"title": "Controls Test Fixture",
+	"description": "Exercises the public control tokens on a test-only page."
+}

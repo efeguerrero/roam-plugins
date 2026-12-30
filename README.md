@@ -24,11 +24,15 @@ export function RetryAction({ retry }: { retry: () => void }) {
 }
 ```
 
-Use one `PrimitiveScope` per surface, not per control. It provides the CSS scope and a matching body-level React Aria portal for floating content. Import only the shared tokens in consumers: Pi resolves them to one runtime implementation in `studio.primitives`, including the React Aria contexts. Do not add React or React DOM as plugin dependencies. Root npm overrides match Pi 1.12.0 in local tests; update them with Pi's dev dependency.
+Use one `PrimitiveScope` per surface. It provides the CSS scope and a matching body-level React Aria portal for floating content. Pass `withPortal={false}` for an inline-only surface (for example, a single host-owned row replacement). Import only the shared tokens in consumers: Pi resolves them to one runtime implementation in `studio.primitives`, including the React Aria contexts. Do not add React or React DOM as plugin dependencies. Root npm overrides match Pi 1.12.0 in local tests; update them with Pi's dev dependency.
 
 ## Theme
 
 Enable **Studio Theme** on Pi's Plugins page, then choose **Dark** under **Preferences → Appearance** (or **System** on a device in dark mode). Pi's native interface uses Catppuccin Mocha, Mauve, Geist and Geist Mono. Light mode is unchanged. Turn Studio Theme off to restore Pi's native dark appearance; the Primitives gallery has its own switch.
+
+## Native controls
+
+Enable **Studio Controls** on Pi’s Plugins page to use the Mira controls on shared Settings rows, searches and confirmation actions. It requires Studio Primitives but not Studio Theme. Turn Studio Controls off to get Pi’s native controls back. See the [plugin README](plugins/controls/README.md) for the supported variants.
 
 ## Development
 

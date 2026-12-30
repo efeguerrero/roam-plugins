@@ -91,7 +91,9 @@ it("themes only Pi's dark appearance and restores the native UI in an open tab",
 		browser.wait(`${firstThemeColor} === ${windowTintMeta} && ${windowTintMeta}?.content === '#181825'`);
 	const switchPlugin = async (name: "studio.theme" | "studio.primitives", on: boolean) => {
 		const { plugins } = (await page.server.host.registry(ServerRuntime, BACKGROUND_CONTEXT)).value;
-		const result = await plugins.change({ kind: "switch", request: { plugins: [name], on } }, BACKGROUND_CONTEXT);
+		// Controls shares Primitives; explicitly switch both off for the theme-only check.
+		const names = name === "studio.primitives" && !on ? [name, "studio.controls"] : [name];
+		const result = await plugins.change({ kind: "switch", request: { plugins: names, on } }, BACKGROUND_CONTEXT);
 		assert.equal(result.kind, "delivered", JSON.stringify(result));
 	};
 	const openCommand = async (label: string) => {

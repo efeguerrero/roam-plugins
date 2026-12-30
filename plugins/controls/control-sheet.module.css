@@ -1,0 +1,62 @@
+.viewport {
+	inset-block-start: max(var(--safe-area-inset-top, 0px), calc(var(--titlebar-area-y, 0px) + var(--titlebar-area-height, 0px)));
+	inset-block-end: var(--drawer-keyboard-inset, 0px);
+}
+
+.drawer,
+.modal {
+	display: flex;
+	flex-direction: column;
+	gap: var(--semantic-dimension-space-gap-medium);
+	max-block-size: min(100%, 85dvh);
+	overflow: auto;
+}
+
+.drawer {
+	border-start-start-radius: var(--semantic-dimension-radius-large);
+	border-start-end-radius: var(--semantic-dimension-radius-large);
+	padding-block-end: max(var(--semantic-dimension-space-padding-medium), var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));
+}
+
+.modal {
+	inline-size: min(24rem, 100%);
+	border-radius: var(--semantic-dimension-radius-large);
+}
+
+.handle {
+	align-self: center;
+	flex: none;
+	inline-size: var(--semantic-dimension-size-large);
+	block-size: var(--semantic-dimension-border-width-focus-halo);
+	border-radius: var(--semantic-dimension-radius-small);
+	background: var(--semantic-color-border-primary);
+}
+
+.heading,
+.description {
+	margin: 0;
+	overflow-wrap: anywhere;
+}
+
+.heading {
+	font: var(--semantic-typography-heading-app-5);
+}
+
+.description {
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-primary);
+}
+
+.content {
+	display: flex;
+	flex-direction: column;
+	gap: var(--semantic-dimension-space-gap-medium);
+	padding: var(--semantic-dimension-space-padding-small);
+}
+
+.actions {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: flex-end;
+	gap: var(--semantic-dimension-space-gap-small);
+}

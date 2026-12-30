@@ -24,7 +24,8 @@ Catppuccin **Mocha** with **Mauve** (`#cba6f7`) as the default accent. Use Geist
 
 1. **Built:** `studio.primitives` and its interactive gallery. Its styles are scoped, not global. Open with **Cmd/Ctrl+K → Open Primitives gallery**.
 2. **Built: `studio.theme`** in `plugins/theme/`. A web-only stylesheet overrides Elanor's semantic color and font tokens in Pi's native dark appearance. Both builds use `ui/styles/mocha-palette.mjs` without sharing global styles or runtime dependencies. Pi removes the stylesheet on disable; a page hold also removes the browser `theme-color` hint it owns. No head script, appearance preference, or component replacements.
-3. **Later:** native controls, composer, transcript, comments, sidebar and tabs. Start with existing Pi sessions and replace only what each feature needs. Comment threads and selected-text feedback are ideas, not decided storage or agent-submission behavior.
+3. **Built: `studio.controls`** in `plugins/controls/`. Registers seven shared control replacements; Pi still owns its rows, callbacks and sheet history. Requires `studio.primitives`, not `studio.theme`. Turning off Controls restores the native registry entries.
+4. **Later:** composer, transcript, comments, sidebar and tabs. Start with existing Pi sessions and replace only what each feature needs. Comment threads and selected-text feedback are ideas, not decided storage or agent-submission behavior.
 
 ## Verification and handoff
 
