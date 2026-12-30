@@ -1,0 +1,34 @@
+# Studio · Pi Roam plugins
+
+Build on the existing Pi Roam experience. Keep sessions, conversation history and agent behavior intact when changing presentation. This is one Git repository for all Studio plugins, not a fork of Pi Roam.
+
+## Start here
+
+- Read [README.md](README.md) for setup and usage. Check `git status` before editing.
+- Before changing a plugin, read its `plugins/<name>/AGENTS.md` and `README.md` if present. For `ui/`, `shared/primitives.web.ts` or the primitive build scripts, read [the Primitives guide](plugins/primitives/AGENTS.md) too. A session opened at the repo root may not load nested instructions automatically.
+- Check the installed Pi Roam docs rather than assuming an extension point exists. Start with `pi:pi-roam`, then `pi:plugins`, `pi:ui-extension-points` and the relevant plugin docs. Use `pi:recipes` for examples.
+
+## Architecture decisions
+
+- One npm lockfile and one local Pi plugin source: the repo root. `chord.plugins` discovers `plugins/*`. Give each independently useful feature its own `studio.<name>` plugin, not one plugin per component. Don't create placeholder plugin directories.
+- Prefer supported extension slots and component replacements over DOM patches. Never edit Pi's installed runtime. Give each replacement one owner; expose a shared extension point if multiple plugins need to contribute to it.
+- Keep appearance separate from behavior. A theme should be removable without losing functionality. Preserve a way back to native controls when replacing them.
+- For Studio UI, use `studio.primitives`: declare it in `requires`, import the typed components from `shared/primitives.web.ts`, and wrap each surface in `PrimitiveScope`. Don't bundle the implementations separately in consumers. Only require plugins actually needed at runtime.
+- Pi owns React, React DOM, Elanor and the host APIs. Don't add separate runtime copies. Keep the test overrides aligned with the pinned Pi dev dependency when upgrading.
+
+## Design direction
+
+Catppuccin **Mocha** with **Mauve** (`#cba6f7`) as the default accent. Use Geist for UI, Geist Mono for code, Lucide icons, compact Mira spacing and medium corners. Our [shadcn preset](https://ui.shadcn.com/create?preset=b1D0dxpQ&base=aria) uses React Aria, Neutral and bold menu accents. Prefer semantic tokens to new hard-coded colors. Preserve visible focus, readable contrast, keyboard use and touch targets.
+
+## Roadmap, not a standing request to implement
+
+1. **Built:** `studio.primitives` and its interactive gallery. Its styles are scoped, not global. Open with **Cmd/Ctrl+K → Open Primitives gallery**.
+2. **Next: `studio.theme`** in `plugins/theme/`. Research Pi's Elanor `--semantic-*` tokens, dark-mode selectors, font loading and plugin lifecycle. Propose a plan before coding. Share palette values with `ui/styles/mocha.css` without making the gallery's CSS global. Target the existing interface in dark mode; preserve light mode, layout, controls and behavior. Verify that disabling the plugin restores Pi's defaults. [Pierre Dark](https://github.com/jal-co/pi-roam-stuff/tree/main/plugins/pierre-theme) is an architecture reference, not a design to copy. Leave its composer and picker changes out.
+3. **Later:** native controls, composer, transcript, comments, sidebar and tabs. Start with existing Pi sessions and replace only what each feature needs. Comment threads and selected-text feedback are ideas, not decided storage or agent-submission behavior.
+
+## Verification and handoff
+
+- Use Node 26.15.1+ and npm. On a fresh checkout run `npm ci --ignore-scripts`. See the README for browser requirements.
+- For code changes run `npm run build`, `npm run check` and `npm test` from the root. Inspect `.preview/` for UI changes. Test the affected plugin in isolation before applying live; check for unrelated pending changes and page errors. Documentation-only changes need a diff and link check, not a live plugin reload.
+- Keep generated assets and the lockfile in sync. Don't commit `.preview/`, dependencies or unrelated edits. Keep commits local unless asked to push.
+- Record durable cross-plugin decisions here. Add a short `AGENTS.md` inside each new plugin for its ownership, constraints and tests. Keep usage instructions in its README. Update the roadmap when a phase ships.
