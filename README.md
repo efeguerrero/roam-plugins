@@ -38,6 +38,17 @@ Enable **Studio Controls** on Pi’s Plugins page to use the Mira controls on sh
 
 Turn on **Studio Composer** for the same quieter writing surface in New Chat and existing conversations. It keeps Pi’s editor, first send, picker actions and usage popovers native. Pair it with Studio Theme in Dark appearance for the Mocha/Mauve palette. Turn it off to restore the native composer. See the [plugin README](plugins/composer/README.md) for scope and preview details.
 
+## Layout & navigation
+
+Turn on **Studio Layout** for a flush desktop Coding shell, a softer tab strip and more space between the final reply and composer. It works on its own; **Studio Theme** in Dark appearance adds Mocha and a muted Geist account label. Pi keeps its native sidebar controls and phone layout. See the [plugin README](plugins/layout/README.md) for scope and previews.
+
+### Reinstall Studio from this checkout
+
+1. Keep a copy of this repository, including its Git history. In the checkout, run `npm ci --ignore-scripts` and `npm run build` with Node 26.15.1 or newer.
+2. In **Pi → Plugins**, add the checkout's root as a local plugin source. Do not add the individual `plugins/` directories.
+3. Enable **Studio Layout**, **Studio Theme**, and **Studio Composer** for the previewed setup. Enable **Studio Primitives** for Composer if Pi asks for its dependency. **Studio Controls** is optional for the Settings and dialog treatments.
+4. Apply the changes on Pi's Plugins page, then choose **Dark** in **Preferences → Appearance** (or **System** on a dark device). The switches are independent of conversation data. A fresh Pi installation does not recover sessions from this repository; it recovers these UI customizations.
+
 ## Development
 
 Use Node 26.15.1 or newer (see `.node-version`), npm and Chrome/Chromium. Set `CHROMIUM_BIN` if Chrome is not in its normal location.

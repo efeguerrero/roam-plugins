@@ -1,0 +1,8 @@
+{
+  "$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+  "name": "studio.layout",
+  "version": "0.1.0",
+  "title": "Studio Layout",
+  "description": "A flush desktop Coding shell, quieter pane tabs and more room above the composer.",
+  "icon": "dock_to_right"
+}

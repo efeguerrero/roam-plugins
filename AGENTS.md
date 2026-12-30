@@ -18,6 +18,8 @@ Build on the existing Pi Roam experience. Keep sessions, conversation history an
 
 ## Design direction
 
+Always load and follow the `ui-sh` skill before Studio UI design, visual comparisons, or implementation. Follow its routed workflow and verification, and name `ui-sh` explicitly in delegated UI briefs. Use it alongside the Studio design decisions below.
+
 Catppuccin **Mocha** with **Mauve** (`#cba6f7`) as the default accent. Use Geist for UI, Geist Mono for code, Lucide icons, compact Mira spacing and medium corners. Our [shadcn preset](https://ui.shadcn.com/create?preset=b1D0dxpQ&base=aria) uses React Aria, Neutral and bold menu accents. Prefer semantic tokens to new hard-coded colors. Preserve visible focus, readable contrast, keyboard use and touch targets.
 
 ## Roadmap, not a standing request to implement
@@ -26,7 +28,10 @@ Catppuccin **Mocha** with **Mauve** (`#cba6f7`) as the default accent. Use Geist
 2. **Built: `studio.theme`** in `plugins/theme/`. A web-only stylesheet overrides Elanor's semantic color and font tokens in Pi's native dark appearance. Both builds use `ui/styles/mocha-palette.mjs` without sharing global styles or runtime dependencies. Pi removes the stylesheet on disable; a page hold also removes the browser `theme-color` hint it owns. No head script, appearance preference, or component replacements.
 3. **Built: `studio.controls`** in `plugins/controls/`. Registers seven shared control replacements; Pi still owns its rows, callbacks and sheet history. Requires `studio.primitives`, not `studio.theme`. Turning off Controls restores the native registry entries.
 4. **Built: `studio.composer`** in `plugins/composer/`. Owns `ComposerFooterView` and shares card and picker styles between New Chat and the session composer. Only sessions have the Studio utility strip. Pi owns the editor, first send, and supplied controls, including metrics and Share. Requires `studio.primitives`, not `studio.theme`.
-5. **Later:** transcript, comments, sidebar and tabs. Start with existing Pi sessions and replace only what each feature needs. Comment threads and selected-text feedback are ideas, not decided storage or agent-submission behavior.
+5. **Built: transcript polish** in `plugins/theme/`. Studio Theme rounds the native user bubbles and fenced code blocks without changing transcript rendering, scrolling or actions.
+6. **Built: `studio.layout`** in `plugins/layout/`. The flush desktop Coding shell, quiet tabs, and end-of-thread spacing use a managed stylesheet and Pi’s named attributes, with no navigation view replacements. It works without Studio Theme.
+7. **Later: Studio Sidebar.** Pi 1.12 has no native slots before New or beneath the rail utilities, and its rail replacement tokens don’t supply built-in fallbacks. Keep the native Home and account controls until the structural changes can preserve those fallbacks and keyboard order.
+8. **Later:** comments. Comment threads and selected-text feedback are ideas, not decided storage or agent-submission behavior.
 
 ## Verification and handoff
 

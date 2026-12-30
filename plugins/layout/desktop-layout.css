@@ -1,0 +1,118 @@
+/* Desktop Coding only. The phone drawer, coarse pointers and forced colors keep Pi’s layout. */
+@media (width >= 48rem) and (pointer: fine) and (forced-colors: none) {
+  [data-coding-app="desktop"] {
+    --studio-layout-seam: color-mix(in srgb, var(--semantic-color-text-primary) 12%, transparent);
+    background: var(--semantic-color-background-canvas);
+  }
+
+  [data-coding-app="desktop"] > [data-coding-sidebar]:not([data-collapsed]) {
+    /* One step lighter than canvas, without changing the Theme palette. */
+    background: color-mix(in srgb, var(--semantic-color-background-fill-secondary) 30%, var(--semantic-color-background-canvas));
+    border-inline-end-color: var(--studio-layout-seam);
+  }
+
+  /* Rail grip lies over the rail edge; don’t paint that seam twice. Keep native hit slop. */
+  [data-coding-app="desktop"] > [data-coding-splitter]:not(:hover, :focus-visible) {
+    background: transparent;
+  }
+
+  [data-coding-app="desktop"] [data-pane-divider]:not(:hover, :focus-visible) {
+    background: var(--studio-layout-seam);
+  }
+
+  [data-coding-app="desktop"] [data-coding-sidebar]:not([data-collapsed]) [data-coding-rail-foot] {
+    border-block-start: 0;
+  }
+
+  [data-coding-app="desktop"] [data-coding-sidebar]:not([data-collapsed]) [data-coding-rail] {
+    padding-block-start: 6px;
+  }
+
+  [data-coding-app="desktop"] [data-coding-sidebar]:not([data-collapsed]) [data-coding-rail-actions]:not(:empty) {
+    gap: 2px;
+    padding-block-end: 6px;
+  }
+
+  [data-coding-app="desktop"] [data-pane-tabs] {
+    align-items: center;
+    background: transparent;
+  }
+
+  [data-coding-app="desktop"] [data-title-row="up"] [data-pane-tabs][data-top-band] {
+    /* Center within Pi's measured row, without changing its height or horizontal clearance. */
+    padding-block-start: 0;
+  }
+
+  [data-coding-app="desktop"] [data-pane-tabs]:not([data-title-row="up"] [data-top-band]) {
+    padding-block: 4px;
+  }
+
+  [data-coding-app="desktop"] [data-pane-tabs]::after {
+    content: none;
+  }
+
+  [data-coding-app="desktop"] [data-pane-tabs] [role="tablist"] {
+    gap: 2px;
+    padding-inline: 8px 2px;
+  }
+
+  [data-coding-app="desktop"] [data-pane-tab] {
+    isolation: isolate;
+    border-radius: var(--semantic-dimension-radius-medium);
+    background: transparent;
+  }
+
+  [data-coding-app="desktop"] [data-pane-tab] > [role="tab"] {
+    flex: 1 1 auto;
+    padding-inline-start: 10px;
+  }
+
+  [data-coding-app="desktop"] [data-pane-tab] > [role="tab"]:last-child {
+    padding-inline-end: 10px;
+  }
+
+  [data-coding-app="desktop"] [data-pane-tab]::before {
+    border: 0;
+    border-radius: inherit;
+    inset-block: 5px;
+    z-index: -1;
+  }
+
+  [data-coding-app="desktop"] [data-pane-tab][data-active] {
+    color: var(--semantic-color-text-primary);
+  }
+
+  [data-coding-app="desktop"] [data-pane-tab][data-active]::before {
+    background: color-mix(in srgb, var(--semantic-color-text-primary) 9%, transparent);
+  }
+
+  [data-coding-app="desktop"] [data-pane-tab]:hover:not([data-active])::before {
+    background: var(--semantic-color-background-fill-ghost-neutral-hover);
+  }
+
+  [data-coding-app="desktop"] [data-transcript-scroller] > [data-selectable] {
+    /* Only extra end-of-scroll space; don't alter row, dock or editor geometry. */
+    padding-block-end: calc(var(--transcript-dock-overlap, 0px) + 18px);
+  }
+
+  /* Optional enhancement: this token only exists with Studio Theme's dark palette.
+     Keep native bar placement and account focus; only the measured label width changes. */
+  @container style(--studio-window-tint) {
+    :root:has([data-coding-app="desktop"]) [data-title-bar]:not([data-top-bar="phone"]) [data-account] {
+      font-family: var(--semantic-font-family-ui);
+      font-size: 0.8125rem;
+      font-weight: 400;
+      min-block-size: 1.5rem;
+    }
+
+    :root:has([data-coding-app="desktop"]) [data-title-bar]:not([data-top-bar="phone"]) [data-account]:not(:hover, :focus-visible) {
+      color: var(--semantic-color-text-secondary);
+    }
+  }
+
+  @media (prefers-contrast: more) {
+    [data-coding-app="desktop"] {
+      --studio-layout-seam: var(--semantic-color-border-primary);
+    }
+  }
+}
