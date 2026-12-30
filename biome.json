@@ -1,5 +1,15 @@
 {
 	"root": true,
 	"extends": ["@earendil-works/pi-roam/biome.plugin.json"],
-	"files": { "includes": ["plugins/**/*.ts", "plugins/**/*.tsx", "shared/**", "scripts/**", "test/**", "ui/*.tsx"] }
+	"files": {
+		"includes": [
+			"plugins/**/*.ts",
+			"plugins/**/*.tsx",
+			"shared/**",
+			"scripts/**",
+			"test/**",
+			"ui/*.tsx",
+			"ui/styles/*.mjs"
+		]
+	}
 }

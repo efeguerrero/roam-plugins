@@ -1,0 +1,8 @@
+{
+  "$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+  "name": "studio.theme",
+  "version": "0.1.0",
+  "title": "Studio Theme",
+  "description": "Catppuccin Mocha, Mauve and Geist for Pi Roam's native dark appearance.",
+  "icon": "auto_awesome"
+}

@@ -26,6 +26,10 @@ export function RetryAction({ retry }: { retry: () => void }) {
 
 Use one `PrimitiveScope` per surface, not per control. It provides the CSS scope and a matching body-level React Aria portal for floating content. Import only the shared tokens in consumers: Pi resolves them to one runtime implementation in `studio.primitives`, including the React Aria contexts. Do not add React or React DOM as plugin dependencies. Root npm overrides match Pi 1.12.0 in local tests; update them with Pi's dev dependency.
 
+## Theme
+
+Enable **Studio Theme** on Pi's Plugins page, then choose **Dark** under **Preferences → Appearance** (or **System** on a device in dark mode). Pi's native interface uses Catppuccin Mocha, Mauve, Geist and Geist Mono. Light mode is unchanged. Turn Studio Theme off to restore Pi's native dark appearance; the Primitives gallery has its own switch.
+
 ## Development
 
 Use Node 26.15.1 or newer (see `.node-version`), npm and Chrome/Chromium. Set `CHROMIUM_BIN` if Chrome is not in its normal location.
@@ -39,6 +43,7 @@ npm test
 
 - `ui/components/ui/` contains editable shadcn sources (MIT; see `ui/components/SHADCN-LICENSE.md`). `components.json` sets the preset's component options. For new components use `npx shadcn add <name>`, review the diff and change generated `@/components/ui/*` imports to relative `.tsx` imports for Pi's plugin loader.
 - `ui/primitives.ts` is the list of components to expose. Use named exports. `npm run build` generates `shared/primitives.web.ts` and `plugins/primitives/registry.ts` together. Never edit either generated file directly.
-- `ui/styles/` contains Mocha variables, Tailwind v4 configuration and interaction rules. The build scopes utility selectors, skips global preflight, namespaces animations, and copies the local Geist Latin font (OFL). Rebuild when utility classes change in any plugin. Keep generated CSS, font and tokens in Git.
+- `ui/styles/mocha-palette.mjs` supplies the shared Mocha swatches. The Primitives build keeps its Tailwind utilities, resets and interaction rules under `[data-studio-ui]`. Rebuild when utility classes change in any plugin.
+- `plugins/theme/theme-tokens.css` maps the shared palette to Elanor's semantic tokens, including the file-chip edge. `plugins/theme/window-tint.tsx` exposes the dark tint to installed browsers. Keep generated CSS, fonts and component tokens in Git.
 - `npm run format` formats authored plugin scripts, tests and registry code. `npm run check` runs TypeScript, Biome and Pi's plugin checker. `npm test` uses an isolated Pi Roam test server and browser, not your live sessions, and saves visual checks to `.preview/`.
 - After local changes, use **Apply** on Pi's Plugins page. To hide the gallery, turn off Studio Primitives there. The local repository remains on disk.

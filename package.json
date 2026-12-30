@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "type": "module",
   "private": true,
-  "description": "A shared Mira component kit and interactive Catppuccin Mocha gallery. Open Primitives from the command palette.",
+  "description": "Studio plugins for Pi Roam: a shared Mira component kit and Catppuccin Mocha dark theme.",
   "keywords": [
     "pi-roam-plugin"
   ],
@@ -18,6 +18,7 @@
   "devDependencies": {
     "@biomejs/biome": "2.3.5",
     "@earendil-works/pi-roam": "1.12.0",
+    "@fontsource-variable/geist-mono": "6.0.1",
     "@tailwindcss/cli": "4.3.5",
     "postcss": "8.5.35",
     "shadcn": "4.24.1",
@@ -34,7 +35,7 @@
     "react-aria-components": "1.23.0"
   },
   "scripts": {
-    "build": "node scripts/primitive-registry.mjs && node scripts/primitive-styles.mjs",
+    "build": "node scripts/primitive-registry.mjs && node scripts/primitive-styles.mjs && node scripts/theme-styles.mjs",
     "check": "tsc --noEmit && biome check . && pi-roam plugin check .",
     "test": "node --import @earendil-works/pi-roam/v1/testing/register --test --test-timeout=120000 --test-force-exit \"test/*.test.ts\"",
     "format": "biome check --write ."

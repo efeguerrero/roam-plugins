@@ -1,0 +1,98 @@
+/* Source for theme.generated.css. The build mirrors Pi's second (System dark) selector. */
+html:root[data-color-scheme="dark"] {
+  --studio-window-tint: var(--studio-mocha-mantle);
+  --semantic-font-family-ui: "Studio Theme Geist", var(--primitive-font-family-sans-serif);
+  --semantic-font-family-prose: "Studio Theme Geist", var(--primitive-font-family-serif);
+  --semantic-font-family-code: "Studio Theme Geist Mono", var(--primitive-font-family-mono);
+
+  /* Structural surfaces and contrast. Leave media and brand marks alone. */
+  --semantic-color-background-canvas: var(--studio-mocha-base);
+  --semantic-color-background-surface: var(--studio-mocha-mantle);
+  --semantic-color-background-backdrop: color-mix(in srgb, var(--studio-mocha-crust) 65%, transparent);
+  --semantic-color-background-skeleton: var(--studio-mocha-surface-0);
+  --semantic-color-text-primary: var(--studio-mocha-text);
+  --semantic-color-text-secondary: var(--studio-mocha-subtext-0);
+  --semantic-color-border-primary: var(--studio-mocha-overlay-1);
+  --semantic-color-border-secondary: var(--studio-mocha-surface-1);
+  --semantic-color-border-edge: color-mix(in srgb, var(--studio-mocha-text) 15%, transparent);
+
+  /* Accent fills pair with dark text/icons; links and focus use Mauve on dark surfaces. */
+  --semantic-color-background-fill-primary: var(--studio-mocha-mauve);
+  --semantic-color-background-fill-primary-hover: color-mix(in srgb, var(--studio-mocha-mauve) 82%, var(--studio-mocha-text));
+  --semantic-color-background-fill-primary-active: color-mix(in srgb, var(--studio-mocha-mauve) 84%, var(--studio-mocha-base));
+  --semantic-color-background-fill-selected: var(--semantic-color-background-fill-primary);
+  --semantic-color-background-fill-selected-hover: var(--semantic-color-background-fill-primary-hover);
+  --semantic-color-background-fill-selected-active: var(--semantic-color-background-fill-primary-active);
+  --semantic-color-background-fill-ghost-hover: color-mix(in srgb, var(--studio-mocha-mauve) 12%, transparent);
+  --semantic-color-background-fill-ghost-active: color-mix(in srgb, var(--studio-mocha-mauve) 20%, transparent);
+  --semantic-color-text-on-primary-fill: var(--studio-mocha-crust);
+  --semantic-color-icon-on-selected-fill: var(--studio-mocha-crust);
+  --semantic-color-text-link: var(--studio-mocha-mauve);
+  --semantic-color-focus-ring: var(--studio-mocha-mauve);
+  --semantic-color-focus-halo: color-mix(in srgb, var(--studio-mocha-mauve) 55%, transparent);
+
+  --semantic-color-background-fill-secondary: var(--studio-mocha-surface-0);
+  --semantic-color-background-fill-secondary-hover: var(--studio-mocha-surface-1);
+  --semantic-color-background-fill-secondary-active: var(--studio-mocha-surface-2);
+  --semantic-color-text-on-secondary-fill: var(--studio-mocha-text);
+  --semantic-color-background-fill-primary-neutral: var(--studio-mocha-overlay-2);
+  --semantic-color-background-fill-primary-neutral-hover: var(--studio-mocha-subtext-0);
+  --semantic-color-background-fill-primary-neutral-active: color-mix(in srgb, var(--studio-mocha-overlay-2) 86%, var(--studio-mocha-base));
+  --semantic-color-background-switch: var(--studio-mocha-overlay-1);
+  --semantic-color-background-switch-knob: var(--studio-mocha-crust);
+
+  /* Status foregrounds also drive Elanor's status icons. Primary status fills share the dark label. */
+  --semantic-color-text-information: var(--studio-mocha-blue);
+  --semantic-color-text-negative: var(--studio-mocha-red);
+  --semantic-color-text-positive: var(--studio-mocha-green);
+  --semantic-color-text-warning: var(--studio-mocha-peach);
+  --semantic-color-text-on-secondary-fill-information: var(--semantic-color-text-information);
+  --semantic-color-text-on-secondary-fill-negative: var(--semantic-color-text-negative);
+  --semantic-color-text-on-secondary-fill-positive: var(--semantic-color-text-positive);
+  --semantic-color-text-on-secondary-fill-warning: var(--semantic-color-text-warning);
+  --semantic-color-border-information: var(--studio-mocha-blue);
+  --semantic-color-border-negative: var(--studio-mocha-red);
+  --semantic-color-border-positive: var(--studio-mocha-green);
+  --semantic-color-border-warning: var(--studio-mocha-peach);
+  --semantic-color-background-fill-primary-information: var(--studio-mocha-blue);
+  --semantic-color-background-fill-primary-negative: var(--studio-mocha-red);
+  --semantic-color-background-fill-primary-positive: var(--studio-mocha-green);
+  --semantic-color-background-fill-primary-warning: var(--studio-mocha-peach);
+  --semantic-color-background-fill-primary-information-hover: color-mix(in srgb, var(--studio-mocha-blue) 82%, var(--studio-mocha-text));
+  --semantic-color-background-fill-primary-negative-hover: color-mix(in srgb, var(--studio-mocha-red) 82%, var(--studio-mocha-text));
+  --semantic-color-background-fill-primary-positive-hover: color-mix(in srgb, var(--studio-mocha-green) 82%, var(--studio-mocha-text));
+  --semantic-color-background-fill-primary-warning-hover: color-mix(in srgb, var(--studio-mocha-peach) 82%, var(--studio-mocha-text));
+  --semantic-color-background-fill-primary-information-active: color-mix(in srgb, var(--studio-mocha-blue) 84%, var(--studio-mocha-base));
+  --semantic-color-background-fill-primary-negative-active: color-mix(in srgb, var(--studio-mocha-red) 84%, var(--studio-mocha-base));
+  --semantic-color-background-fill-primary-positive-active: color-mix(in srgb, var(--studio-mocha-green) 84%, var(--studio-mocha-base));
+  --semantic-color-background-fill-primary-warning-active: color-mix(in srgb, var(--studio-mocha-peach) 84%, var(--studio-mocha-base));
+  --semantic-color-focus-ring-negative: var(--studio-mocha-red);
+  --semantic-color-focus-ring-positive: var(--studio-mocha-green);
+  --semantic-color-focus-ring-warning: var(--studio-mocha-peach);
+  --semantic-color-focus-halo-negative: color-mix(in srgb, var(--studio-mocha-red) 55%, transparent);
+
+  --semantic-color-text-code: var(--studio-mocha-text);
+  --semantic-color-text-code-comment: var(--studio-mocha-subtext-0);
+  --semantic-color-text-code-function: var(--studio-mocha-blue);
+  --semantic-color-text-code-keyword: var(--studio-mocha-mauve);
+  --semantic-color-text-code-number: var(--studio-mocha-peach);
+  --semantic-color-text-code-punctuation: var(--studio-mocha-subtext-0);
+  --semantic-color-text-code-string: var(--studio-mocha-green);
+  --semantic-color-text-code-type: var(--studio-mocha-teal);
+  --semantic-color-text-code-variable: var(--studio-mocha-lavender);
+
+  /* Tint only healthy file and folder pills. Elanor still draws the edge, fill and focus ring. */
+  & [data-chip-kind="mention"][data-mention-type="pi.files.file"]:not([data-mention-unavailable]) {
+    --semantic-color-border-edge: color-mix(in srgb, var(--studio-mocha-mauve) 28%, var(--studio-mocha-surface-1));
+
+    &:is(:focus-visible, [data-mention-open="pi.files.file"]:focus-visible *) {
+      --semantic-color-border-edge: color-mix(in srgb, var(--studio-mocha-mauve) 65%, var(--studio-mocha-surface-1));
+    }
+
+    @media (hover: hover) {
+      &:hover {
+        --semantic-color-border-edge: color-mix(in srgb, var(--studio-mocha-mauve) 65%, var(--studio-mocha-surface-1));
+      }
+    }
+  }
+}

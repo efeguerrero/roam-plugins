@@ -12,7 +12,7 @@ Read the [repository decisions](../../AGENTS.md) and [plugin README](README.md).
 ## Theme boundary
 
 - [PrimitiveScope](../../ui/primitive-scope.tsx) provides the local `[data-studio-ui]` wrapper and a matching body-level portal for overlays. Keep their accents synchronized and remove the portal on unmount. Don't style `body`, change host preferences or enable Tailwind preflight globally.
-- [mocha.css](../../ui/styles/mocha.css) defines scoped colors; [primitives.css](../../ui/styles/primitives.css) maps Tailwind utilities; [interaction.css](../../ui/styles/interaction.css) handles focus, overlay contrast, touch and reduced motion. Mauve is the default. Gallery accent choices are previews, not global settings.
+- [mocha-palette.mjs](../../ui/styles/mocha-palette.mjs) owns the swatches shared at build time. [mocha.css](../../ui/styles/mocha.css) maps them to scoped colors; [primitives.css](../../ui/styles/primitives.css) maps Tailwind utilities; [interaction.css](../../ui/styles/interaction.css) handles focus, overlay contrast, touch and reduced motion. Mauve is the default. Gallery accent choices are previews, not global settings.
 
 ## Change and verify
 

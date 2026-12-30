@@ -23,7 +23,7 @@ Catppuccin **Mocha** with **Mauve** (`#cba6f7`) as the default accent. Use Geist
 ## Roadmap, not a standing request to implement
 
 1. **Built:** `studio.primitives` and its interactive gallery. Its styles are scoped, not global. Open with **Cmd/Ctrl+K → Open Primitives gallery**.
-2. **Next: `studio.theme`** in `plugins/theme/`. Research Pi's Elanor `--semantic-*` tokens, dark-mode selectors, font loading and plugin lifecycle. Propose a plan before coding. Share palette values with `ui/styles/mocha.css` without making the gallery's CSS global. Target the existing interface in dark mode; preserve light mode, layout, controls and behavior. Verify that disabling the plugin restores Pi's defaults. [Pierre Dark](https://github.com/jal-co/pi-roam-stuff/tree/main/plugins/pierre-theme) is an architecture reference, not a design to copy. Leave its composer and picker changes out.
+2. **Built: `studio.theme`** in `plugins/theme/`. A web-only stylesheet overrides Elanor's semantic color and font tokens in Pi's native dark appearance. Both builds use `ui/styles/mocha-palette.mjs` without sharing global styles or runtime dependencies. Pi removes the stylesheet on disable; a page hold also removes the browser `theme-color` hint it owns. No head script, appearance preference, or component replacements.
 3. **Later:** native controls, composer, transcript, comments, sidebar and tabs. Start with existing Pi sessions and replace only what each feature needs. Comment threads and selected-text feedback are ideas, not decided storage or agent-submission behavior.
 
 ## Verification and handoff
