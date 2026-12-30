@@ -39,6 +39,28 @@ const themeCssLinks = `[...document.querySelectorAll('link[rel="stylesheet"]')].
 	[...(link.sheet?.cssRules ?? [])].some(rule => rule.cssText.includes('Studio Theme Geist')))`;
 const windowTintMeta = `document.head.querySelector('meta[data-studio-theme-window-tint]')`;
 const firstThemeColor = `document.head.querySelector('meta[name="theme-color"]')`;
+const ownBubble = '[data-transcript-user="own"] > div:first-child';
+const transcriptFence = '[data-transcript-answer] [data-code-snippet][data-variant="block"]';
+const fenceScroller = `${transcriptFence} > div[data-fade]`;
+const fenceCopy = `${transcriptFence} button[data-copy-state]`;
+const readTranscriptRadii = `(() => {
+	const readRadius = selector => getComputedStyle(document.querySelector(selector)).borderRadius;
+	return {
+		ownBubble: readRadius(${JSON.stringify(ownBubble)}),
+		fence: readRadius(${JSON.stringify(transcriptFence)}),
+		inlineCode: readRadius('[data-transcript-answer] code:not(pre code)'),
+		composer: readRadius('[data-composer-field]'),
+		fileChip: readRadius('[data-transcript-answer] [data-chip-kind="mention"]'),
+		elanorSmallToken: getComputedStyle(document.documentElement).getPropertyValue('--semantic-dimension-radius-small').trim(),
+	};
+})()`;
+const longPrompt = [
+	"Show me a few chat elements and a code example.",
+	"Use enough text to check the shape of a longer message on a narrow phone.",
+	"Keep the copy button and keyboard focus in their usual places.",
+	"Use an unbroken line of code that scrolls independently from the conversation.",
+	"Leave the composer and file chips as they are.",
+].join(" ");
 const chatSpecimen = [
 	"### Theme sampler",
 	"",
@@ -51,6 +73,7 @@ const chatSpecimen = [
 	"function renderTheme(accent: Accent = 'mauve') {",
 	"  return { accent: accents[accent], opacity: 0.28 };",
 	"}",
+	"// Keep this intentionally long line unwrapped to check horizontal scrolling without widening the conversation or moving Copy out of view on a phone or desktop.",
 	"```",
 	"",
 	"> Keep the filename neutral so the outline does the work.",
@@ -198,9 +221,23 @@ it("themes only Pi's dark appearance and restores the native UI in an open tab",
 			BACKGROUND_CONTEXT,
 		);
 		await page.open(`/w/${store.pi}/${session}?app=pi.coding.app`);
-		await browser.type("[data-coding-session] [data-message]", "Show me a few chat elements and a code example.");
+		await browser.type("[data-coding-session] [data-message]", longPrompt);
 		await browser.click("[data-coding-session] [data-composer-send]");
-		const transcriptCode = "[data-transcript-answer] pre code";
+		const transcriptCode = `${transcriptFence} pre code`;
+		const transcriptRadii = () => browser.evaluate<Record<string, string>>(readTranscriptRadii);
+		const scrollLongFence = async () => {
+			assert.equal(
+				await browser.evaluate(`(() => {
+					const scroller = document.querySelector(${JSON.stringify(fenceScroller)});
+					scroller.scrollLeft = scroller.scrollWidth;
+					const didScroll = scroller.scrollLeft > 0;
+					scroller.scrollLeft = 0;
+					return didScroll;
+				})()`),
+				true,
+				"A long line can scroll horizontally inside the rounded frame",
+			);
+		};
 		const fileChip = '[data-transcript-answer] [data-mention-type="pi.files.file"][data-chip-kind="mention"]';
 		const readFileChipEdge = `getComputedStyle(document.querySelector(${JSON.stringify(fileChip)})).getPropertyValue('--semantic-color-border-edge').trim()`;
 		await browser.wait(`document.querySelector('${transcriptCode}')?.textContent.includes('const accents')`);
@@ -210,6 +247,24 @@ it("themes only Pi's dark appearance and restores the native UI in an open tab",
 			/Studio Theme Geist Mono/,
 		);
 		await browser.wait(`document.querySelectorAll(${JSON.stringify(fileChip)}).length >= 2`);
+		const mochaRadii = await transcriptRadii();
+		assert.equal(mochaRadii.ownBubble, "14px");
+		assert.equal(mochaRadii.fence, "14px");
+		assert.match(await browser.text(ownBubble), /Use an unbroken line of code/);
+		assert.equal(
+			await browser.evaluate(
+				`getComputedStyle(document.querySelector(${JSON.stringify(transcriptFence)})).overflow`,
+			),
+			"visible",
+			"The frame does not clip copy controls or focus rings",
+		);
+		await scrollLongFence();
+		const copyButton = `document.querySelector(${JSON.stringify(fenceCopy)})`;
+		await browser.evaluate(`${copyButton}.focus()`);
+		await browser.wait(`${copyButton}.matches(':focus-visible')`);
+		await browser.enter();
+		await browser.wait(`${copyButton}.dataset.copyState === 'copied'`);
+		await browser.evaluate(`${copyButton}.blur()`);
 		assert.match(await browser.evaluate<string>(readFileChipEdge), /28%/);
 		const chipPoint = await browser.evaluate<{ x: number; y: number }>(`(() => {
 			const chip = document.querySelector(${JSON.stringify(fileChip)});
@@ -239,6 +294,7 @@ it("themes only Pi's dark appearance and restores the native UI in an open tab",
 
 		await chooseAppearance("Light");
 		assert.deepEqual(await tokens(), light);
+		const lightRadii = await transcriptRadii();
 		const lightChipEdge = await browser.evaluate<string>(readFileChipEdge);
 		assert.doesNotMatch(lightChipEdge, /28%|65%/);
 		await browser.settled("[data-composer-field]");
@@ -255,8 +311,14 @@ it("themes only Pi's dark appearance and restores the native UI in an open tab",
 		assert.notEqual(nativeDark[canvasToken], mocha[canvasToken]);
 		assert.equal(await browser.evaluate(readToken("--studio-mocha-base")), "");
 		assert.doesNotMatch(nativeDark[codeFontToken], /Studio Theme/);
+		const nativeRadii = await transcriptRadii();
+		assert.notEqual(nativeRadii.ownBubble, mochaRadii.ownBubble);
+		assert.notEqual(nativeRadii.fence, mochaRadii.fence);
+		assert.deepEqual({ ...mochaRadii, ownBubble: nativeRadii.ownBubble, fence: nativeRadii.fence }, nativeRadii);
+		await browser.screenshot(".preview/theme-transcript-native-desktop.png");
 		await chooseAppearance("Light");
 		assert.deepEqual(await tokens(), light);
+		assert.deepEqual(await transcriptRadii(), lightRadii);
 		assert.equal(await browser.evaluate(readFileChipEdge), lightChipEdge);
 		await chooseAppearance("Dark");
 		assert.deepEqual(await tokens(), nativeDark);
@@ -270,10 +332,17 @@ it("themes only Pi's dark appearance and restores the native UI in an open tab",
 		assert.equal(await browser.evaluate("performance.timeOrigin"), documentStarted);
 		assert.equal(await browser.evaluate("location.href"), sessionLocation);
 		await browser.size(PHONE);
-		await browser.wait(`document.querySelector('${transcriptCode}')?.checkVisibility()`);
+		await browser.wait(`document.querySelector(${JSON.stringify(transcriptCode)})?.checkVisibility()`);
 		await browser.wait(`!!document.querySelector(${JSON.stringify(fileChip)})`);
+		const phoneRadii = await transcriptRadii();
+		assert.equal(phoneRadii.ownBubble, mochaRadii.ownBubble);
+		assert.equal(phoneRadii.fence, mochaRadii.fence);
+		await scrollLongFence();
 		await browser.evaluate(`document.querySelector(${JSON.stringify(fileChip)}).scrollIntoView({block:'center'})`);
 		await browser.screenshot(".preview/theme-phone.png");
+		await browser.swipe(195, 175, 195, 580);
+		await browser.settled(ownBubble);
+		await browser.screenshot(".preview/theme-transcript-phone-bubble.png");
 		assert.deepEqual(browser.errors, []);
 		assert.deepEqual(page.server.errors, []);
 	} finally {

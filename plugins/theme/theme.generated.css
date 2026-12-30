@@ -135,6 +135,14 @@ html:root[data-color-scheme="dark"] {
   --semantic-color-text-code-type: var(--studio-mocha-teal);
   --semantic-color-text-code-variable: var(--studio-mocha-lavender);
 
+  /* Match the Studio Primitives gallery card radius (0.625rem base plus 4px), without changing Elanor's tokens.
+     Pi's UserMessage renders Message.Bubble first, before the optional footer; Elanor gives it no part attribute.
+     The fenced CodeSnippet owns the shared header/body fill. Leave its overflow and inner scroll area to Elanor. */
+  & [data-transcript-user="own"] > div:first-child,
+  & [data-transcript-markdown] [data-code-snippet][data-variant="block"][data-reveal="with-next"] {
+    border-radius: calc(0.625rem + 4px);
+  }
+
   /* Tint only healthy file and folder pills. Elanor still draws the edge, fill and focus ring. */
   & [data-chip-kind="mention"][data-mention-type="pi.files.file"]:not([data-mention-unavailable]) {
     --semantic-color-border-edge: color-mix(in srgb, var(--studio-mocha-mauve) 28%, var(--studio-mocha-surface-1));
@@ -251,6 +259,14 @@ html:root:not([data-color-scheme]) {
   --semantic-color-text-code-string: var(--studio-mocha-green);
   --semantic-color-text-code-type: var(--studio-mocha-teal);
   --semantic-color-text-code-variable: var(--studio-mocha-lavender);
+
+  /* Match the Studio Primitives gallery card radius (0.625rem base plus 4px), without changing Elanor's tokens.
+     Pi's UserMessage renders Message.Bubble first, before the optional footer; Elanor gives it no part attribute.
+     The fenced CodeSnippet owns the shared header/body fill. Leave its overflow and inner scroll area to Elanor. */
+  & [data-transcript-user="own"] > div:first-child,
+  & [data-transcript-markdown] [data-code-snippet][data-variant="block"][data-reveal="with-next"] {
+    border-radius: calc(0.625rem + 4px);
+  }
 
   /* Tint only healthy file and folder pills. Elanor still draws the edge, fill and focus ring. */
   & [data-chip-kind="mention"][data-mention-type="pi.files.file"]:not([data-mention-unavailable]) {
