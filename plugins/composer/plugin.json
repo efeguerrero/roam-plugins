@@ -1,0 +1,9 @@
+{
+  "$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+  "name": "studio.composer",
+  "version": "0.1.0",
+  "title": "Studio Composer",
+  "description": "A quieter writing surface and utility strip for Pi Roam conversations.",
+  "icon": "edit",
+  "requires": ["pi.transcript", "studio.primitives"]
+}

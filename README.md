@@ -34,6 +34,10 @@ Enable **Studio Theme** on Pi's Plugins page, then choose **Dark** under **Prefe
 
 Enable **Studio Controls** on Pi’s Plugins page to use the Mira controls on shared Settings rows, searches and confirmation actions. It requires Studio Primitives but not Studio Theme. Turn Studio Controls off to get Pi’s native controls back. See the [plugin README](plugins/controls/README.md) for the supported variants.
 
+## Composer
+
+Turn on **Studio Composer** for a quieter writing surface in existing conversations. It keeps Pi’s editor, picker actions and usage popovers native. Pair it with Studio Theme in Dark appearance for the Mocha/Mauve palette. Turn it off to restore the native composer. See the [plugin README](plugins/composer/README.md) for scope and preview details.
+
 ## Development
 
 Use Node 26.15.1 or newer (see `.node-version`), npm and Chrome/Chromium. Set `CHROMIUM_BIN` if Chrome is not in its normal location.

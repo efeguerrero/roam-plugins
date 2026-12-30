@@ -1,0 +1,105 @@
+/* Reposition the original controls without remounting them. Browsers without CSS
+   anchors and action rows with plugin buttons keep the footer pickers. */
+@supports (anchor-scope: --studio-composer-action) and (inset-inline-start: anchor(--studio-composer-action end)) {
+  [data-composer]:has(> [data-composer-footer] > [data-studio-composer-utility]):has(
+    > [data-composer-field] > * > :is([data-composer-attach], [data-composer-chat-mode]) + :last-child
+  ) {
+    position: relative;
+    anchor-scope: --studio-composer-leading-action, --studio-composer-trailing-action;
+
+    & > [data-composer-field] > * > :is([data-composer-attach], [data-composer-chat-mode]):has(+ :last-child) {
+      anchor-name: --studio-composer-leading-action;
+    }
+
+    & > [data-composer-field] :is([data-composer-send], [data-composer-stop]) {
+      anchor-name: --studio-composer-trailing-action;
+    }
+
+    & > [data-composer-footer] > [data-studio-composer-utility] > .studio-composer-pickers {
+      position: absolute;
+      inset-inline-start: calc(anchor(--studio-composer-leading-action end) + var(--semantic-dimension-space-padding-xx-small));
+      inset-inline-end: calc(anchor(--studio-composer-trailing-action start) + var(--semantic-dimension-space-padding-x-small));
+      inset-block-start: anchor(--studio-composer-trailing-action center);
+      translate: 0 -50%;
+      align-items: center;
+      pointer-events: none;
+
+      & > * {
+        pointer-events: auto;
+      }
+
+      @media (pointer: coarse) and (prefers-reduced-motion: no-preference) {
+        @container (inline-size <= 40rem) {
+          transition: opacity var(--semantic-transition-fade);
+
+          @starting-style {
+            opacity: 0;
+          }
+        }
+      }
+    }
+
+    @media (pointer: coarse) and (not (any-pointer: fine)) {
+      /* Keep only the in-card pickers and any native contributed footer controls
+         when Pi reports the keyboard. The utility strip takes no layout space. */
+      &[data-keyboard-up]:has(> [data-composer-field]:focus-within) > [data-composer-footer] {
+        display: flex;
+
+        & > [data-studio-composer-utility] {
+          display: contents;
+
+          & > .studio-composer-status {
+            display: none;
+          }
+        }
+
+        &:not(:has(> :not([data-studio-composer-utility]))) {
+          display: contents;
+        }
+      }
+    }
+  }
+
+  /* The native dock's Invite stays mounted with its tooltip and Share sheet.
+     Only the standalone Invite moves: a populated presence chip remains above. */
+  [data-main-foot]:has(> [data-composer] > [data-composer-footer] > [data-studio-composer-utility]):has(> * > [data-coding-here-share]) {
+    anchor-scope: --studio-composer-utility-line;
+
+    & > [data-composer] > [data-composer-footer] > [data-studio-composer-utility] {
+      anchor-name: --studio-composer-utility-line;
+      min-block-size: var(--semantic-dimension-size-medium);
+      padding-inline-start: var(--semantic-dimension-size-medium);
+      align-items: center;
+    }
+
+    /* An invite by itself doesn't need the native overlay or transcript fade. */
+    & > :has(> [data-coding-here-share]):not(:has([data-subagents-bar], [data-coding-elevated])) {
+      display: contents;
+
+      &::before {
+        display: none;
+      }
+    }
+
+    & > * > [data-coding-here-share] {
+      position: absolute;
+      inset-inline-start: calc(anchor(--studio-composer-utility-line start) + var(--semantic-dimension-space-padding-medium));
+      inset-block-start: anchor(--studio-composer-utility-line center);
+      translate: 0 -50%;
+      z-index: 1;
+      margin: 0;
+    }
+
+    @media (pointer: coarse) and (not (any-pointer: fine)) {
+      &:has(> [data-composer][data-keyboard-up] > [data-composer-field]:focus-within) > * > [data-coding-here-share] {
+        display: none;
+      }
+    }
+  }
+
+  [data-attach-drop] > :has([data-main-foot] > [data-composer] > [data-composer-footer] > [data-studio-composer-utility]):has(
+    [data-main-foot] > * > [data-coding-here-share]
+  ):not(:has([data-main-foot] :is([data-subagents-bar], [data-coding-elevated]))) {
+    --transcript-dock-overlap: 0px;
+  }
+}
