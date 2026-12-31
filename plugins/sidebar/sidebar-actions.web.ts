@@ -1,5 +1,7 @@
 import { type Context, type FacetSelf, Translations, type WorkspaceId } from "@earendil-works/pi-roam/v1";
 import { CodingRailActions, type RailAction, type RailRow } from "@earendil-works/pi-roam/v1/web/coding";
+import { CircleCheck, RotateCcw } from "lucide-react";
+import { createElement } from "react";
 import { sidebarPlugin } from "./plugin.ts";
 
 const sidebarMenu = Symbol("studio.sidebar.settle-action");
@@ -32,6 +34,11 @@ export function registerSidebarRailActions(self: FacetSelf): void {
 		id,
 		title: messages.message(kind),
 		order: 76,
+		icon: () =>
+			createElement(kind === "settle" ? CircleCheck : RotateCcw, {
+				"aria-hidden": true,
+				className: "studio-sidebar-menu-icon",
+			}),
 		appliesTo: (row) => rowAction(row, kind) !== undefined,
 		run: async (row, context) => {
 			if (row.kind === "workspace") await rowAction(row, kind)?.run(row.workspace, context);

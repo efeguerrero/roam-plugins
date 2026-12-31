@@ -7,6 +7,7 @@
 
 [data-studio-sidebar] {
 	--studio-sidebar-row: 2rem;
+	--studio-sidebar-section-font: var(--semantic-typography-ui-secondary);
 	--studio-sidebar-muted: var(--semantic-color-text-secondary);
 	--studio-sidebar-hover: var(--semantic-color-background-fill-ghost-neutral-hover);
 	--studio-sidebar-focus: var(--semantic-color-focus-ring);
@@ -101,20 +102,31 @@
 
 [data-studio-sidebar] .studio-sidebar-heading {
 	display: grid;
-	grid-template-columns: 1rem minmax(0, 1fr) auto 1rem;
+	grid-template-columns: var(--semantic-dimension-size-icon) minmax(0, 1fr) auto var(--semantic-dimension-size-icon);
 	align-items: center;
-	gap: 0.625rem;
+	column-gap: var(--semantic-dimension-space-control-gap-large);
 	inline-size: 100%;
 	min-block-size: var(--studio-sidebar-row);
 	padding-inline: var(--rail-row-start, 0.75rem) var(--rail-row-end, 0.5rem);
-	color: var(--semantic-color-text-primary);
-	font: var(--semantic-typography-ui-primary);
-	font-weight: 500;
+	border-width: 0;
 	text-align: start;
 }
 
-[data-studio-sidebar] [data-studio-sidebar-fold]:not(:hover) {
+/* Use the native Archive label as the typography and contrast baseline for all four sections. */
+[data-studio-sidebar] :is(.studio-sidebar-heading, [data-coding-archive-fold]) {
+	color: var(--studio-sidebar-muted);
+	font: var(--studio-sidebar-section-font);
+}
+
+[data-studio-sidebar] [data-coding-archive-fold] {
+	min-block-size: var(--studio-sidebar-row);
+}
+
+/* Status disclosures use the caret, not a hover or pressed fill (which can linger after a tap). */
+[data-studio-sidebar] .studio-sidebar-body :is([data-studio-sidebar-fold], [data-coding-archive-fold])[aria-expanded] {
 	background: transparent;
+	color: var(--studio-sidebar-muted);
+	translate: none;
 }
 
 [data-studio-sidebar] h2.studio-sidebar-heading {
@@ -122,9 +134,16 @@
 }
 
 [data-studio-sidebar] .studio-sidebar-heading svg {
+	justify-self: center;
 	inline-size: 1rem;
 	block-size: 1rem;
 	color: var(--semantic-color-icon-secondary);
+}
+
+/* Lucide fills more of its viewBox than Pi's menu glyphs. Keep the native icon slot, but use a smaller drawing in it. */
+svg.studio-sidebar-menu-icon {
+	max-inline-size: calc(var(--semantic-dimension-size-icon) * 0.8);
+	max-block-size: calc(var(--semantic-dimension-size-icon) * 0.8);
 }
 
 [data-studio-sidebar] .studio-sidebar-count {
@@ -142,19 +161,28 @@
 	font: var(--semantic-typography-ui-secondary);
 }
 
+/* Thread rows stay compact; the native row owns its hit area, selection and menu. */
+[data-studio-sidebar] [data-studio-sidebar-thread-list] {
+	gap: 0.125rem;
+}
+
 [data-studio-sidebar] [data-studio-thread-status] [data-coding-row-name] {
+	position: relative;
+	padding-inline-start: calc(var(--semantic-dimension-size-icon) + var(--semantic-dimension-space-control-gap-large));
 	font-weight: 400;
 }
 
 [data-studio-sidebar] [data-studio-thread-status] [data-coding-row-name]::before {
+	--studio-sidebar-dot: 0.375rem;
 	content: "";
-	display: inline-block;
-	inline-size: 0.375rem;
-	block-size: 0.375rem;
-	margin-inline: 0.25rem 0.875rem;
+	position: absolute;
+	inset-block-start: calc((100% - var(--studio-sidebar-dot)) / 2);
+	inset-inline-start: calc((var(--semantic-dimension-size-icon) - var(--studio-sidebar-dot)) / 2);
+	inline-size: var(--studio-sidebar-dot);
+	block-size: var(--studio-sidebar-dot);
+	box-sizing: border-box;
 	border: 1px solid var(--semantic-color-icon-secondary);
 	border-radius: 50%;
-	vertical-align: 0.1em;
 }
 
 [data-studio-sidebar] [data-studio-thread-status="settled"] [data-coding-row-name]::before {
@@ -289,7 +317,8 @@ body:has([data-coding-app="desktop"] > [data-coding-sidebar]:not([data-collapsed
 	outline-offset: -2px;
 }
 
-:is([data-studio-sidebar], [data-studio-sidebar-footer]) :is([data-slot="button"], .studio-sidebar-collapse):hover,
+:is([data-studio-sidebar], [data-studio-sidebar-footer])
+	:is([data-slot="button"], .studio-sidebar-collapse):not(:where([data-studio-sidebar-fold])):hover,
 [data-studio-sidebar-footer] [aria-pressed="true"] {
 	background: var(--studio-sidebar-hover);
 	color: var(--semantic-color-text-primary);
@@ -297,19 +326,50 @@ body:has([data-coding-app="desktop"] > [data-coding-sidebar]:not([data-collapsed
 
 [data-coding-drawer] [data-studio-sidebar] {
 	--studio-sidebar-row: 3rem;
+	--studio-sidebar-section-font: var(--semantic-typography-ui-primary);
 }
 
-[data-coding-drawer] [data-studio-sidebar] :is(.studio-sidebar-heading, .studio-sidebar-note, .studio-sidebar-new-action, .studio-sidebar-start [data-command-menu-button]) {
+[data-coding-drawer] [data-studio-sidebar] :is(.studio-sidebar-note, .studio-sidebar-new-action, .studio-sidebar-start [data-command-menu-button]) {
 	font-size: 1rem;
 }
 
-[data-coding-drawer] [data-studio-sidebar] [data-studio-sidebar-fold] {
-	block-size: var(--studio-sidebar-row);
+[data-coding-drawer] [data-studio-thread-status] > :has(> [data-coding-row]) {
+	min-block-size: var(--studio-sidebar-row);
+}
+
+[data-coding-drawer] [data-studio-sidebar] .studio-sidebar-heading {
+	/* Match Archive's caret and the native row menu's touch column. */
+	padding-inline-end: calc((var(--studio-sidebar-row) - var(--semantic-dimension-size-icon)) / 2);
 }
 
 [data-coding-drawer] :is([data-studio-sidebar] [data-coding-new-more], [data-studio-sidebar-footer] [data-slot="button"]) {
 	min-inline-size: 3rem;
 	min-block-size: 3rem;
+}
+
+/* Archive keeps Pi's disclosure and rows. Its first child is the trigger list; only the revealed content moves. */
+[data-studio-sidebar] [data-coding-archive-fold] > :last-child > * {
+	transition: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	[data-studio-sidebar] :is(
+		[data-studio-sidebar-fold-content]:not([hidden], :empty),
+		[data-coding-section="pi.coding.archive-section"] [data-coding-archive="open"] > :not(:first-child)
+	) {
+		animation: studio-sidebar-reveal-rows 150ms ease-out;
+	}
+}
+
+@keyframes studio-sidebar-reveal-rows {
+	from {
+		opacity: 0;
+		translate: 0 -0.1875rem;
+	}
+	to {
+		opacity: 1;
+		translate: 0 0;
+	}
 }
 
 @media (forced-colors: active) {

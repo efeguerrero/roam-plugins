@@ -38,11 +38,13 @@ const newChat = "[data-coding-new]";
 const search = "[data-command-menu-button]";
 const collapse = "[data-coding-rail-collapse]";
 const archiveFold = "[data-coding-archive-fold]";
+const archiveContent = '[data-coding-archive="open"] > :not(:first-child)';
 const rowMenu = "[data-coding-menu]";
 const inboxGroup = '[data-studio-sidebar-group="inbox"]';
 const workingGroup = '[data-studio-sidebar-group="working"]';
 const settledGroup = '[data-studio-sidebar-group="settled"]';
 const workingFold = '[data-studio-sidebar-fold="working"]';
+const foldContent = "[data-studio-sidebar-fold-content]";
 const settledFold = '[data-studio-sidebar-fold="settled"]';
 const composer = "[data-coding-session] [data-message]";
 const send = "[data-coding-session] [data-composer-send]";
@@ -123,16 +125,58 @@ it("groups Coding sessions, preserves native actions, and restores the native si
 		await browser.call("Input.dispatchMouseEvent", { type: "mouseMoved", x: 1, y: 1 });
 		await browser.screenshot(`.preview/sidebar-${variant}.png`);
 	};
-	const chooseRowAction = async (row: string, action: string, title: string) => {
+	const chooseRowAction = async (row: string, action: string, title: string, captureMenu = false) => {
 		await visible(row);
 		const { x, y, width, height } = await browser.box(row);
 		await browser.call("Input.dispatchMouseEvent", { type: "mouseMoved", x: x + width / 2, y: y + height / 2 });
 		await browser.click(`${desktopRail} :has(> ${row}) [data-coding-more]`);
 		const item = menuAction(action);
 		await visible(item);
+		await browser.settled(rowMenu);
 		assert.equal((await browser.text(item)).trim(), title);
+		if (title === "Settle" || title === "Unsettle") {
+			const icon = title === "Settle" ? ".lucide-circle-check" : ".lucide-rotate-ccw";
+			const glyph = `${item} svg${icon}[aria-hidden="true"]`;
+			await visible(glyph);
+			const studioIcon = await browser.box(glyph);
+			const nativeIcon = await browser.box(`${menuAction("pi.coding.settings")} svg`);
+			assert.ok(Math.abs(studioIcon.width - studioIcon.height) < 0.1, `${title} glyph is square`);
+			assert.ok(Math.abs(studioIcon.width / nativeIcon.width - 0.8) < 0.05, `${title} fits Pi's menu icon scale`);
+			assert.ok(Math.abs(studioIcon.x + studioIcon.width / 2 - nativeIcon.x - nativeIcon.width / 2) < 1);
+		}
+		if (captureMenu) {
+			const { x, y, width, height } = await browser.box(item);
+			await browser.call("Input.dispatchMouseEvent", { type: "mouseMoved", x: x + width / 2, y: y + height / 2 });
+			await browser.settled(rowMenu);
+			await browser.screenshot(".preview/sidebar-settle-menu.png");
+		}
 		await browser.click(item);
 		await hidden(rowMenu);
+	};
+	const assertSectionReveals = async (selector: string, motion = true) => {
+		await visible(selector);
+		assert.equal(
+			await browser.evaluate(`getComputedStyle(${select(selector)}).animationName`),
+			motion ? "studio-sidebar-reveal-rows" : "none",
+		);
+	};
+	const assertArchiveTypography = async () => {
+		const measureHeading = (selector: string) =>
+			browser.evaluate<string[]>(`(() => {
+				const {fontSize, fontWeight, color} = getComputedStyle(${select(selector)});
+				return [fontSize, fontWeight, color];
+			})()`);
+		const archiveType = await measureHeading("[data-coding-archive-name]");
+		for (const selector of [`${inboxGroup} h2`, workingFold, settledFold]) {
+			assert.deepEqual(await measureHeading(selector), archiveType, `${selector} matches the native Archive label`);
+		}
+	};
+	const assertPlainThreadFold = async (selector: string) => {
+		const style = await browser.evaluate<string[]>(`(() => {
+			const { backgroundColor, translate } = getComputedStyle(${select(selector)});
+			return [backgroundColor, translate];
+		})()`);
+		assert.deepEqual(style, ["rgba(0, 0, 0, 0)", "none"], `${selector} has no fill or offset`);
 	};
 	const noPageOverflow = () => browser.evaluate<boolean>("document.documentElement.scrollWidth === innerWidth");
 	try {
@@ -239,6 +283,7 @@ it("groups Coding sessions, preserves native actions, and restores the native si
 		await browser.click(settledFold);
 		await expanded(settledFold, true);
 		await visible(`${settledGroup} ${sessionRow(toSettle)}`);
+		await assertSectionReveals(`${settledGroup} ${foldContent}`);
 		await hidden(`${inboxGroup} ${sessionRow(toSettle)}`);
 		await chooseRowAction(sessionRow(toSettle), "studio.sidebar.unsettle-session", "Unsettle");
 		await visible(`${inboxGroup} ${sessionRow(toSettle)}`);
@@ -248,11 +293,13 @@ it("groups Coding sessions, preserves native actions, and restores the native si
 		await hidden(`${desktopRail} ${sessionRow(archived)}`);
 		await browser.click(`${desktopRail} ${archiveFold}`);
 		await visible(`${desktopRail} ${archiveRow(archived)}`);
+		await assertSectionReveals(archiveContent);
 		await chooseRowAction(`[data-coding-restore-line=${JSON.stringify(archived)}]`, "pi.coding.restore", "Restore");
 		await hidden(`${desktopRail} ${archiveRow(archived)}`);
 		await visible(`${inboxGroup} ${sessionRow(archived)}`);
 		await browser.click(`${desktopRail} ${archiveFold}`);
 		await visible('[data-coding-archive="folded"]');
+		await absent(archiveContent);
 
 		// Settling the selected thread doesn't close its chat. Sending revives it straight into Working.
 		await chooseRowAction(sessionRow(active), "studio.sidebar.settle-session", "Settle");
@@ -266,10 +313,15 @@ it("groups Coding sessions, preserves native actions, and restores the native si
 		await visible(`${inboxGroup} ${sessionRow(idle)}`);
 		await browser.click(workingFold);
 		await expanded(workingFold, false);
-		await hidden(`${workingGroup} ${sessionRow(active)}`);
+		await absent(`${workingGroup} ${sessionRow(active)}`);
+		assert.equal(
+			await browser.evaluate(`getComputedStyle(${select(`${workingGroup} ${foldContent}`)}).display`),
+			"none",
+		);
 		await browser.click(workingFold);
 		await expanded(workingFold, true);
 		await visible(`${workingGroup} ${sessionRow(active)}`);
+		await assertSectionReveals(`${workingGroup} ${foldContent}`);
 		await writeFile(join(folder, releaseName), "");
 		await browser.wait(
 			`${select("[data-transcript-answer]")}?.textContent.includes(${JSON.stringify(sidebarAnswer)})`,
@@ -279,17 +331,36 @@ it("groups Coding sessions, preserves native actions, and restores the native si
 
 		await browser.click(settledFold);
 		await expanded(settledFold, false);
-		await chooseRowAction(sessionRow(toSettle), "studio.sidebar.settle-session", "Settle");
-		await hidden(`${desktopRail} ${sessionRow(toSettle)}`);
 		await switchStudioPlugins([studioLayout, studioTheme], true);
 		await browser.wait(
 			"getComputedStyle(document.documentElement).getPropertyValue('--semantic-color-background-canvas').trim() === '#1e1e2e'",
 		);
+		await chooseRowAction(sessionRow(toSettle), "studio.sidebar.settle-session", "Settle", true);
+		await hidden(`${desktopRail} ${sessionRow(toSettle)}`);
 		assert.ok(await noPageOverflow());
 		const footerBox = await browser.box(footer);
 		const archiveBox = await browser.box(archiveFold);
 		assert.ok(footerBox.y - archiveBox.y - archiveBox.height < 32, "archive sits above the footer, not below Inbox");
 		await captureSidebar("desktop");
+		await assertArchiveTypography();
+		for (const fold of [workingFold, settledFold, archiveFold]) {
+			const { x, y, width, height } = await browser.box(fold);
+			await browser.call("Input.dispatchMouseEvent", { type: "mouseMoved", x: x + width / 2, y: y + height / 2 });
+			await browser.wait(`${select(fold)}.matches(':hover')`);
+			await assertPlainThreadFold(fold);
+		}
+		await browser.call("Emulation.setEmulatedMedia", {
+			features: [
+				{ name: "prefers-color-scheme", value: "dark" },
+				{ name: "prefers-reduced-motion", value: "reduce" },
+			],
+		});
+		await browser.click(settledFold);
+		await visible(`${settledGroup} ${sessionRow(toSettle)}`);
+		await assertSectionReveals(`${settledGroup} ${foldContent}`, false);
+		await browser.click(settledFold);
+		await absent(`${settledGroup} ${sessionRow(toSettle)}`);
+		await browser.colorScheme("dark");
 
 		await browser.click(`${desktopRail} ${collapse}`);
 		await visible(collapsedRail);
@@ -323,6 +394,24 @@ it("groups Coding sessions, preserves native actions, and restores the native si
 		await hidden(footerAccount);
 		assert.ok(await noPageOverflow());
 		await captureSidebar("phone");
+		await assertArchiveTypography();
+		for (const [fold, wasOpen] of [
+			[workingFold, true],
+			[settledFold, false],
+			[archiveFold, false],
+		] as const) {
+			const trigger = `${phoneDrawer} ${fold}`;
+			await expanded(trigger, wasOpen);
+			const { x, y, width, height } = await browser.box(trigger);
+			await browser.call("Input.dispatchTouchEvent", {
+				type: "touchStart",
+				touchPoints: [{ x: x + width / 2, y: y + height / 2 }],
+			});
+			await assertPlainThreadFold(trigger);
+			await browser.call("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+			await expanded(trigger, !wasOpen);
+			await assertPlainThreadFold(trigger);
+		}
 		await browser.back();
 		await absent(phoneDrawer);
 		await visible(titleAccount);

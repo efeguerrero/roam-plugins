@@ -235,7 +235,7 @@ function SidebarThreadFold({
 					<Chevron aria-hidden="true" className="studio-sidebar-chevron" />
 				</Button>
 			</PrimitiveScope>
-			<div hidden={!open} id={panel}>
+			<div data-studio-sidebar-fold-content="" hidden={!open} id={panel}>
 				{open ? children : null}
 			</div>
 		</section>
@@ -254,7 +254,7 @@ function SidebarThreadRows({
 	if (rows.length === 0) return empty === undefined ? null : <p className="studio-sidebar-note">{empty}</p>;
 	return (
 		<SideNavigation.Root>
-			<SideNavigation.List role="list">
+			<SideNavigation.List data-studio-sidebar-thread-list="" role="list">
 				{rows.map(({ row, status }) => (
 					<SideNavigation.Item
 						data-coding-item={row.workspace}
