@@ -1,11 +1,18 @@
 import assert from "node:assert/strict";
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { it } from "node:test";
 import { BACKGROUND_CONTEXT } from "@earendil-works/pi-roam/v1";
 import { openPage, owner, PHONE } from "@earendil-works/pi-roam/v1/testing";
+import { copyPiBuiltInsForStudioTest } from "./isolated-pi-plugins.ts";
 
-it("mounts Studio Primitives, isolates the theme, and supports keyboard and mobile interactions", async () => {
+it("mounts Studio Primitives, isolates the theme, and supports keyboard and mobile interactions", async (t) => {
+	const root = await mkdtemp(join(tmpdir(), "studio-gallery-"));
+	t.after(() => rm(root, { recursive: true, force: true }));
+	const builtIn = await copyPiBuiltInsForStudioTest(root);
 	const page = await openPage(
-		{ plugins: ["."], as: owner, viewport: { width: 1240, height: 860, phone: false } },
+		{ builtIn, plugins: ["."], as: owner, viewport: { width: 1240, height: 860, phone: false } },
 		BACKGROUND_CONTEXT,
 	);
 	const { browser } = page;

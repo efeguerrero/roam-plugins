@@ -1,0 +1,10 @@
+{
+  "$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+  "name": "studio.sidebar",
+  "version": "0.1.0",
+  "title": "Studio Sidebar",
+  "description": "A quiet thread sidebar: Inbox, Working, Settled and Archived.",
+  "icon": "inbox",
+  "default": "off",
+  "requires": ["pi.chrome", "pi.coding", "studio.primitives"]
+}

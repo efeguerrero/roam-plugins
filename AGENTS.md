@@ -30,7 +30,7 @@ Catppuccin **Mocha** with **Mauve** (`#cba6f7`) as the default accent. Use Geist
 4. **Built: `studio.composer`** in `plugins/composer/`. Owns `ComposerFooterView` and shares card and picker styles between New Chat and the session composer. Only sessions have the Studio utility strip. Pi owns the editor, first send, and supplied controls, including metrics and Share. Requires `studio.primitives`, not `studio.theme`.
 5. **Built: transcript polish** in `plugins/theme/`. Studio Theme rounds the native user bubbles and fenced code blocks without changing transcript rendering, scrolling or actions.
 6. **Built: `studio.layout`** in `plugins/layout/`. The flush desktop Coding shell, quiet tabs, and end-of-thread spacing use a managed stylesheet and Pi’s named attributes, with no navigation view replacements. It works without Studio Theme.
-7. **Later: Studio Sidebar.** Pi 1.12 has no native slots before New or beneath the rail utilities, and its rail replacement tokens don’t supply built-in fallbacks. Keep the native Home and account controls until the structural changes can preserve those fallbacks and keyboard order.
+7. **Built: `studio.sidebar`** owns the Coding rail and footer replacements, with Inbox, Working, Settled, and native Archive. Keeps native menus and the optional Places/Things view. Pi stores the viewer’s settle mark; the sidebar never changes the session or its pin. The account moves only for expanded desktop Coding.
 8. **Later:** comments. Comment threads and selected-text feedback are ideas, not decided storage or agent-submission behavior.
 
 ## Verification and handoff
