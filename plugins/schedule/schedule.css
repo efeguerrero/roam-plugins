@@ -1,0 +1,5 @@
+/* Match the drawing size of the other rail actions without changing Pi's icon slot. */
+svg.studio-schedule-icon {
+	max-inline-size: calc(var(--semantic-dimension-size-icon) * 0.8);
+	max-block-size: calc(var(--semantic-dimension-size-icon) * 0.8);
+}

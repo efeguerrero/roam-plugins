@@ -31,7 +31,8 @@ Catppuccin **Mocha** with **Mauve** (`#cba6f7`) as the default accent. Use Geist
 5. **Built: transcript polish** in `plugins/theme/`. Studio Theme rounds the native user bubbles and fenced code blocks without changing transcript rendering, scrolling or actions.
 6. **Built: `studio.layout`** in `plugins/layout/`. The flush desktop Coding shell, quiet tabs, and end-of-thread spacing use a managed stylesheet and Pi’s named attributes, with no navigation view replacements. It works without Studio Theme.
 7. **Built: `studio.sidebar`** owns the Coding rail and footer replacements, with Inbox, Working, Settled, and native Archive. Keeps native menus and the optional Places/Things view. Pi stores the viewer’s settle mark; the sidebar never changes the session or its pin. The account moves only for expanded desktop Coding.
-8. **Later:** comments. Comment threads and selected-text feedback are ideas, not decided storage or agent-submission behavior.
+8. **Built: `studio.schedule`** contributes Schedule message… to session menus and the command palette. Pi’s server stores and delivers one message per person per session, without relying on a connected browser, Studio Sidebar or Composer. No provider polling or recurring automations.
+9. **Later:** comments. Comment threads and selected-text feedback are ideas, not decided storage or agent-submission behavior.
 
 ## Verification and handoff
 

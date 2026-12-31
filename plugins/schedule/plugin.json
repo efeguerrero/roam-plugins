@@ -1,0 +1,10 @@
+{
+  "$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+  "name": "studio.schedule",
+  "version": "0.1.0",
+  "title": "Studio Schedule",
+  "description": "Schedule a message to a session’s main agent, even with the browser closed.",
+  "icon": "calendar_month",
+  "default": "off",
+  "requires": ["pi.coding", "pi.sessions", "studio.primitives"]
+}

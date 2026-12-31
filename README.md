@@ -46,6 +46,10 @@ Turn on **Studio Layout** for a flush desktop Coding shell, a softer tab strip a
 
 Turn on **Studio Sidebar** for a status-based Coding rail: Inbox, Working, Settled and Pi’s native Archive. Use **Settle** and **Unsettle** in a thread’s menu; the Layers button keeps projects and Things within reach. See the [plugin README](plugins/sidebar/README.md) for status rules and fallbacks.
 
+## Schedule
+
+Turn on **Studio Schedule** to send a one-time message later from a session’s **…** menu or **⌘K → Schedule message…**. Reopen the same action to edit or cancel. The Pi server handles delivery even with your phone disconnected. See the [plugin README](plugins/schedule/README.md) for timing and catch-up rules.
+
 ### Reinstall Studio from this checkout
 
 1. Keep a copy of this repository, including its Git history. In the checkout, run `npm ci --ignore-scripts` and `npm run build` with Node 26.15.1 or newer.
