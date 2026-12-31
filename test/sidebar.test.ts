@@ -45,6 +45,7 @@ const workingGroup = '[data-studio-sidebar-group="working"]';
 const settledGroup = '[data-studio-sidebar-group="settled"]';
 const workingFold = '[data-studio-sidebar-fold="working"]';
 const foldContent = "[data-studio-sidebar-fold-content]";
+const sessionTime = "[data-coding-session-time]";
 const settledFold = '[data-studio-sidebar-fold="settled"]';
 const composer = "[data-coding-session] [data-message]";
 const send = "[data-coding-session] [data-composer-send]";
@@ -153,11 +154,36 @@ it("groups Coding sessions, preserves native actions, and restores the native si
 		await browser.click(item);
 		await hidden(rowMenu);
 	};
-	const assertSectionReveals = async (selector: string, motion = true) => {
-		await visible(selector);
-		assert.equal(
-			await browser.evaluate(`getComputedStyle(${select(selector)}).animationName`),
-			motion ? "studio-sidebar-reveal-rows" : "none",
+	const openAndMeasureThreadFold = async (trigger: string, panel: string) => {
+		const [heights] = await Promise.all([
+			browser.evaluate<number[]>(`new Promise((resolve) => {
+				const timeout = setTimeout(() => {
+					document.removeEventListener('animationstart', measureExpansion);
+					resolve([]);
+				}, 4000);
+				function measureExpansion(event) {
+					if (event.animationName !== 'studio-sidebar-expand-rows' || !event.target.matches(${JSON.stringify(panel)})) return;
+					document.removeEventListener('animationstart', measureExpansion);
+					const animation = event.target.getAnimations().find((item) => item.animationName === event.animationName);
+					const heights = [];
+					function sample() {
+						heights.push(event.target.offsetHeight);
+						if (animation?.playState === 'running') requestAnimationFrame(sample);
+						else {
+							clearTimeout(timeout);
+							resolve(heights);
+						}
+					}
+					sample();
+				}
+				document.addEventListener('animationstart', measureExpansion);
+			})`),
+			browser.click(trigger),
+		]);
+		const full = heights.at(-1) ?? 0;
+		assert.ok(
+			full > 0 && heights.some((height) => height > 0 && height < full),
+			`${trigger} grows through an intermediate height: ${heights.join(", ")}`,
 		);
 	};
 	const assertArchiveTypography = async () => {
@@ -230,6 +256,7 @@ it("groups Coding sessions, preserves native actions, and restores the native si
 		await switchStudioPlugins([studioPrimitives, studioSidebar], true);
 		await visible(`${desktopRail} ${sidebar}`);
 		for (const session of allSessions) await visible(`${inboxGroup} ${sessionRow(session)}`);
+		assert.equal((await browser.text(`${inboxGroup} h2`)).trim(), "Inbox");
 		await expanded(workingFold, true);
 		await expanded(settledFold, false);
 		await visible(`${footer} ${footerAccount}`);
@@ -280,10 +307,9 @@ it("groups Coding sessions, preserves native actions, and restores the native si
 		await switchStudioPlugins([studioSidebar], true);
 		await visible(`${desktopRail} ${sidebar}`);
 		await expanded(settledFold, false);
-		await browser.click(settledFold);
+		await openAndMeasureThreadFold(settledFold, `${settledGroup} ${foldContent}`);
 		await expanded(settledFold, true);
 		await visible(`${settledGroup} ${sessionRow(toSettle)}`);
-		await assertSectionReveals(`${settledGroup} ${foldContent}`);
 		await hidden(`${inboxGroup} ${sessionRow(toSettle)}`);
 		await chooseRowAction(sessionRow(toSettle), "studio.sidebar.unsettle-session", "Unsettle");
 		await visible(`${inboxGroup} ${sessionRow(toSettle)}`);
@@ -291,9 +317,8 @@ it("groups Coding sessions, preserves native actions, and restores the native si
 
 		await chooseRowAction(sessionRow(archived), "pi.coding.archive", "Archive");
 		await hidden(`${desktopRail} ${sessionRow(archived)}`);
-		await browser.click(`${desktopRail} ${archiveFold}`);
+		await openAndMeasureThreadFold(`${desktopRail} ${archiveFold}`, archiveContent);
 		await visible(`${desktopRail} ${archiveRow(archived)}`);
-		await assertSectionReveals(archiveContent);
 		await chooseRowAction(`[data-coding-restore-line=${JSON.stringify(archived)}]`, "pi.coding.restore", "Restore");
 		await hidden(`${desktopRail} ${archiveRow(archived)}`);
 		await visible(`${inboxGroup} ${sessionRow(archived)}`);
@@ -318,16 +343,19 @@ it("groups Coding sessions, preserves native actions, and restores the native si
 			await browser.evaluate(`getComputedStyle(${select(`${workingGroup} ${foldContent}`)}).display`),
 			"none",
 		);
-		await browser.click(workingFold);
+		await openAndMeasureThreadFold(workingFold, `${workingGroup} ${foldContent}`);
 		await expanded(workingFold, true);
 		await visible(`${workingGroup} ${sessionRow(active)}`);
-		await assertSectionReveals(`${workingGroup} ${foldContent}`);
 		await writeFile(join(folder, releaseName), "");
 		await browser.wait(
 			`${select("[data-transcript-answer]")}?.textContent.includes(${JSON.stringify(sidebarAnswer)})`,
 		);
 		await visible(`${inboxGroup} ${sessionRow(active)}`);
 		await hidden(`${workingGroup} ${sessionRow(active)}`);
+		const activeThreadTime = `${inboxGroup} [data-studio-thread-status]:has(${sessionRow(active)}) ${sessionTime}`;
+		await visible(activeThreadTime);
+		assert.match((await browser.text(activeThreadTime)).trim(), /^(now|\d+[mhd])$/i);
+		assert.ok((await browser.box(activeThreadTime)).width > 1, "idle activity time is not clipped behind a mark");
 
 		await browser.click(settledFold);
 		await expanded(settledFold, false);
@@ -357,7 +385,10 @@ it("groups Coding sessions, preserves native actions, and restores the native si
 		});
 		await browser.click(settledFold);
 		await visible(`${settledGroup} ${sessionRow(toSettle)}`);
-		await assertSectionReveals(`${settledGroup} ${foldContent}`, false);
+		assert.equal(
+			await browser.evaluate(`getComputedStyle(${select(`${settledGroup} ${foldContent}`)}).animationName`),
+			"none",
+		);
 		await browser.click(settledFold);
 		await absent(`${settledGroup} ${sessionRow(toSettle)}`);
 		await browser.colorScheme("dark");
@@ -390,6 +421,7 @@ it("groups Coding sessions, preserves native actions, and restores the native si
 		await browser.click("[data-coding-rail-open]");
 		await browser.settled(phoneDrawer);
 		await visible(`${phoneDrawer} ${inboxGroup} ${sessionRow(active)}`);
+		await visible(`${phoneDrawer} ${activeThreadTime}`);
 		await visible(`${phoneDrawer} ${archiveFold}`);
 		await hidden(footerAccount);
 		assert.ok(await noPageOverflow());

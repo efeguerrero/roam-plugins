@@ -347,28 +347,40 @@ body:has([data-coding-app="desktop"] > [data-coding-sidebar]:not([data-collapsed
 	min-block-size: 3rem;
 }
 
-/* Archive keeps Pi's disclosure and rows. Its first child is the trigger list; only the revealed content moves. */
+[data-studio-sidebar] [data-studio-sidebar-fold][aria-expanded="false"] > .studio-sidebar-chevron {
+	rotate: -90deg;
+}
+
+/* The native Archive caret lives at the end of its trigger. Close instantly even with Pi's caret transition. */
 [data-studio-sidebar] [data-coding-archive-fold] > :last-child > * {
 	transition: none;
 }
 
 @media (prefers-reduced-motion: no-preference) {
+	/* Grow the panel itself so the surrounding rows move with it. In Archive, leave the first child (trigger) alone. */
 	[data-studio-sidebar] :is(
-		[data-studio-sidebar-fold-content]:not([hidden], :empty),
+		[data-studio-sidebar-fold-content]:not([hidden]),
 		[data-coding-section="pi.coding.archive-section"] [data-coding-archive="open"] > :not(:first-child)
 	) {
-		animation: studio-sidebar-reveal-rows 150ms ease-out;
+		display: grid;
+		animation: studio-sidebar-expand-rows 250ms cubic-bezier(0.25, 0.7, 0.3, 1);
+	}
+
+	/* Even an empty section gives feedback when opened. Closing changes the caret immediately. */
+	[data-studio-sidebar] [data-studio-sidebar-fold][aria-expanded="true"] > .studio-sidebar-chevron,
+	[data-studio-sidebar] [data-coding-archive-fold][aria-expanded="true"] > :last-child > * {
+		transition: rotate 200ms ease-out;
 	}
 }
 
-@keyframes studio-sidebar-reveal-rows {
+@keyframes studio-sidebar-expand-rows {
 	from {
-		opacity: 0;
-		translate: 0 -0.1875rem;
+		grid-template-rows: minmax(0, 0fr);
+		overflow: clip;
 	}
 	to {
-		opacity: 1;
-		translate: 0 0;
+		grid-template-rows: minmax(0, 1fr);
+		overflow: clip;
 	}
 }
 

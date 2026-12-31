@@ -2,7 +2,7 @@ import { SideNavigation } from "@earendil-works/elanor-react";
 import { messages as codingMessages } from "@earendil-works/pi-roam/v1/coding";
 import { ErrorLine, homePath, PiMark, useLinkHref, useMessages, useMessageText } from "@earendil-works/pi-roam/v1/web";
 import { type CodingRailSection, type RailModel, RailRowView } from "@earendil-works/pi-roam/v1/web/coding";
-import { ChevronDown, ChevronRight, CircleCheck, CircleDot, Inbox } from "lucide-react";
+import { ChevronDown, CircleCheck, CircleDot, Inbox } from "lucide-react";
 import { type ComponentType, type ReactNode, useId, useMemo } from "react";
 import { Button, LinkButton, PrimitiveScope } from "../../shared/primitives.web.ts";
 import { useSidebarBrowsePlaces, useSidebarThreadFolds } from "./sidebar-browse.web.ts";
@@ -111,11 +111,11 @@ function SidebarStatusGroups({
 		settled: [settledOpen, setSettledOpen],
 	} = useSidebarThreadFolds();
 	const inboxLabel = useId();
-	// Status rows have no nested Things. Pi's own Places and Archive still use the unchanged model.
+	// Hide the fold lead for these flat lists, but keep Pi's native activity time and status marks.
 	const threadModel = useMemo(
 		(): RailModel => ({
 			...model,
-			look: (row) => ({ ...model.look(row), lead: "none", line: undefined }),
+			look: (row) => ({ ...model.look(row), lead: "none" }),
 		}),
 		[model],
 	);
@@ -129,9 +129,6 @@ function SidebarStatusGroups({
 				<h2 className="studio-sidebar-heading" id={inboxLabel}>
 					<Inbox aria-hidden="true" />
 					<span>Inbox</span>
-					{count(status.inbox) === undefined ? null : (
-						<span className="studio-sidebar-count">{count(status.inbox)}</span>
-					)}
 				</h2>
 				{status.kind === "loading" ? <output className="studio-sidebar-note">Loading threads…</output> : null}
 				{status.kind === "unavailable" ? (
@@ -216,7 +213,6 @@ function SidebarThreadFold({
 }) {
 	const panel = useId();
 	const label = useId();
-	const Chevron = open ? ChevronDown : ChevronRight;
 	return (
 		<section aria-labelledby={label} data-studio-sidebar-group={group}>
 			<PrimitiveScope withPortal={false}>
@@ -232,7 +228,7 @@ function SidebarThreadFold({
 					<Icon aria-hidden />
 					<span>{name}</span>
 					<span className="studio-sidebar-count">{count === "0" ? undefined : count}</span>
-					<Chevron aria-hidden="true" className="studio-sidebar-chevron" />
+					<ChevronDown aria-hidden="true" className="studio-sidebar-chevron" />
 				</Button>
 			</PrimitiveScope>
 			<div data-studio-sidebar-fold-content="" hidden={!open} id={panel}>
